@@ -2,22 +2,32 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K-Cream Collage · 简约韩系拼图与压缩工作台</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>MONO GRID · 拼图与压缩工作台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* ==========================================================================
+       Minimalist Korean Design Tokens & Reset
+       ========================================================================== */
     :root {
       --bg-canvas: #F8F8F8;
-      --surface: #FFFFFF;
-      --surface-soft: #F3F2F0;
-      --border-hairline: rgba(34, 32, 30, 0.09);
-      --border-strong: rgba(34, 32, 30, 0.16);
-      --ink-primary: #22201E;
-      --ink-secondary: #6E6A65;
-      --ink-muted: #9C968E;
-      --accent-cream: #E6DDD2;
-      --accent-morandi: #8D9B87;
-      --accent-terracotta: #B98B73;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F2F2F0;
+      --border-hairline: #EAEAEA;
+      --border-strong: #D6D6D3;
+      --text-primary: #18181B;
+      --text-secondary: #6E6E73;
+      --text-muted: #9E9EA4;
+      --accent: #18181B;
+      --accent-soft: #F3F3F2;
+      --danger: #DC2626;
+      --success: #15803D;
+      --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.04);
+      --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
@@ -28,1466 +38,1767 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg-canvas);
-      color: var(--ink-primary);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+      width: 100%;
+      max-width: 100vw;
       overflow-x: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* 细腻网格背景用于拼图预览区 */
-    .checker-bg {
-      background-color: #F4F3F1;
-      background-image:
-        linear-gradient(45deg, rgba(0, 0, 0, 0.035) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(0, 0, 0, 0.035) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.035) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.035) 75%);
-      background-size: 18px 18px;
-      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
-    }
+    /* Custom subtle scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* 毛玻璃顶栏与浮层 */
-    .glass-header {
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .panel-card {
-      background: var(--surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 18px;
-      box-shadow: 0 4px 20px rgba(34, 32, 30, 0.03);
-    }
-
-    /* 自定义极简滚动条 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(34, 32, 30, 0.16);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    /* 自定义范围滑块 */
-    input[type="range"].cream-slider {
+    /* Range slider styling */
+    input[type="range"].k-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 5px;
+      height: 4px;
+      background: #E5E5E3;
       border-radius: 999px;
-      background: #EAE7E2;
       outline: none;
     }
-    input[type="range"].cream-slider::-webkit-slider-thumb {
+    input[type="range"].k-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
-      background: #22201E;
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      background: #18181B;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.22);
       cursor: pointer;
     }
 
-    /* 序号样式缩略图预览框 */
-    .badge-thumb-stage {
-      position: relative;
-      width: 100%;
-      height: 44px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #EFECE6 0%, #DFD8CE 100%);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* Checkerboard for transparency */
+    .checkerboard {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(45deg, #EFEFEF 25%, transparent 25%),
+        linear-gradient(-45deg, #EFEFEF 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #EFEFEF 75%),
+        linear-gradient(-45deg, transparent 75%, #EFEFEF 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
     }
 
-    .badge-option.active {
-      border-color: #22201E;
-      background: #FAF9F7;
-      box-shadow: 0 0 0 1px #22201E;
+    /* Preview stage touch safety */
+    .preview-stage {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    /* Toast 动画 */
-    .toast-enter {
-      transform: translateY(0);
-      opacity: 1;
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
     }
-    .toast-exit {
-      transform: translateY(14px);
-      opacity: 0;
+    .toast-anim {
+      animation: toastIn 0.2s ease-out forwards;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- 顶部导航栏 -->
-  <header class="glass-header sticky top-0 z-30">
-    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-2xl bg-[#22201E] text-white flex items-center justify-center text-sm font-medium tracking-wider shrink-0">
-          K·C
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-[#22201E] truncate">
-            K-Cream Collage
-          </h1>
-          <p class="text-[11px] text-[#6E6A65] hidden sm:block truncate">
-            简约韩系奶油风拼图 · 20款序号徽章 · 离线导出与压缩工作台
-          </p>
-        </div>
+<body class="min-h-screen flex flex-col bg-[#F8F8F8] text-[#18181B]">
+
+  <!-- ========================================================================
+       Top Navigation Bar
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#EAEAEA]" style="padding-top: var(--safe-top);">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#18181B] shrink-0"></span>
+        <span class="text-sm sm:text-base font-semibold tracking-tight truncate">MONO GRID</span>
+        <span class="hidden sm:inline-block text-[11px] text-[#9E9EA4] border border-[#EAEAEA] rounded-full px-2 py-0.5">LOCAL</span>
       </div>
 
-      <!-- 主模式切换 -->
-      <div class="flex items-center bg-[#F3F2F0] p-1 rounded-full border border-black/[0.06]">
-        <button id="tabCollage" type="button"
-          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white text-[#22201E] shadow-sm transition">
-          拼图工坊
+      <!-- Segmented Mode Switcher -->
+      <nav class="flex items-center bg-[#F2F2F0] p-1 rounded-full border border-[#EAEAEA]" role="tablist">
+        <button id="tabCollage" role="tab" aria-selected="true"
+          class="px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-[#18181B] text-white shadow-sm">
+          拼图
         </button>
-        <button id="tabCompress" type="button"
-          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#6E6A65] hover:text-[#22201E] transition flex items-center gap-1.5">
+        <button id="tabCompress" role="tab" aria-selected="false"
+          class="px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-[#6E6E73] hover:text-[#18181B]">
           压缩工作台
-          <span id="compressBadgeDot" class="w-1.5 h-1.5 rounded-full bg-[#8D9B87] hidden"></span>
         </button>
-      </div>
+      </nav>
 
-      <!-- 快捷操作 -->
-      <div class="flex items-center gap-2">
-        <button id="btnOpenPreviewModal" type="button"
-          class="px-3 py-2 rounded-xl text-xs font-medium border border-black/10 bg-white hover:bg-[#F8F8F8] transition hidden md:inline-flex items-center gap-1.5">
-          放大预览
-        </button>
-        <button id="btnQuickExport" type="button"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#22201E] text-white hover:bg-[#383532] transition shadow-sm">
-          保存拼图
+      <div class="flex items-center gap-1.5">
+        <button id="openExportBtn"
+          class="px-3 py-1.5 rounded-full bg-[#18181B] text-white text-xs font-medium hover:bg-[#333338] active:scale-95 transition">
+          导出
         </button>
       </div>
     </div>
   </header>
 
-  <!-- 主内容区 -->
-  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
-    <!-- ==================== 拼图工坊视图 ==================== -->
-    <section id="viewCollage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- 左侧控制面板 -->
-      <div class="lg:col-span-5 xl:col-span-4 space-y-4">
-        <!-- 1. 图片导入与管理 -->
-        <div class="panel-card p-4 sm:p-5 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-[#22201E]">1. 图片导入与排序</h2>
-            <span id="photoCountLabel" class="text-xs text-[#6E6A65]">0 张</span>
-          </div>
+  <!-- ========================================================================
+       TAB 1: COLLAGE STUDIO (拼图)
+       ======================================================================== -->
+  <main id="viewCollage" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-          <div id="dropZone"
-            class="border border-dashed border-black/20 rounded-2xl p-4 text-center bg-[#FAF9F7] hover:bg-[#F4F2EE] transition cursor-pointer">
-            <input id="fileInput" type="file" accept="image/*" multiple class="hidden" />
-            <input id="replaceInput" type="file" accept="image/*" class="hidden" />
-            <div class="text-xs sm:text-sm font-medium text-[#22201E]">点击选择、拖拽或 Ctrl+V 粘贴图片</div>
-            <div class="text-[11px] text-[#6E6A65] mt-1">支持多张同时导入 · 点击下方格子可替换单张</div>
+    <!-- Left/Top: Live Interactive Preview -->
+    <section class="lg:col-span-7 flex flex-col gap-3 min-w-0">
+      <div class="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+        <!-- Preview Header Bar -->
+        <div class="px-3.5 py-2.5 border-b border-[#EAEAEA] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-medium text-[#18181B]">实时预览</span>
+            <span id="metaDims" class="text-[#6E6E73] tabular-nums">0 × 0 px</span>
+            <span id="metaCount" class="text-[#9E9EA4] tabular-nums">0 张</span>
           </div>
+          <div class="flex items-center gap-1">
+            <button id="zoomOutBtn" class="w-7 h-7 rounded-lg border border-[#EAEAEA] flex items-center justify-center hover:bg-[#F8F8F8] active:scale-95" title="缩小">−</button>
+            <button id="zoomResetBtn" class="px-2 h-7 rounded-lg border border-[#EAEAEA] text-[11px] tabular-nums hover:bg-[#F8F8F8] active:scale-95" title="重置视图">100%</button>
+            <button id="zoomInBtn" class="w-7 h-7 rounded-lg border border-[#EAEAEA] flex items-center justify-center hover:bg-[#F8F8F8] active:scale-95" title="放大">+</button>
+          </div>
+        </div>
 
+        <!-- Pan & Zoom Canvas Stage -->
+        <div id="previewStage" class="preview-stage checkerboard relative w-full h-[340px] sm:h-[460px] lg:h-[560px] flex items-center justify-center overflow-hidden">
+          <canvas id="previewCanvas" class="max-w-full max-h-full shadow-[0_10px_30px_rgba(0,0,0,0.08)]"></canvas>
+
+          <div id="emptyCollageHint" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-white/75 backdrop-blur-[2px]">
+            <div class="w-12 h-12 rounded-2xl border border-[#EAEAEA] bg-white flex items-center justify-center mb-3 text-[#18181B] text-xl">+</div>
+            <p class="text-sm font-medium text-[#18181B]">导入图片开始拼图</p>
+            <p class="text-xs text-[#6E6E73] mt-1">支持批量上传、拖拽排序、20种序号样式与原图尺寸拼接</p>
+          </div>
+        </div>
+
+        <!-- Bottom Hint Bar -->
+        <div class="px-3.5 py-2 bg-[#FAFAFA] border-t border-[#EAEAEA] flex items-center justify-between text-[11px] text-[#6E6E73]">
+          <span>单指拖动 · 双指/滚轮缩放 · 长按缩略图可快速操作</span>
+          <span id="memoryWarnBadge" class="hidden text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">超大画布已自动保护</span>
+        </div>
+      </div>
+
+      <!-- Image Queue Strip (Upload, Reorder, Replace, Delete) -->
+      <div class="bg-white border border-[#EAEAEA] rounded-2xl p-3.5 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2">
-            <button id="btnDemoPhotos" type="button"
-              class="flex-1 py-2 px-3 rounded-xl text-xs font-medium bg-[#F3F2F0] hover:bg-[#EAE7E2] text-[#22201E] transition">
-              生成奶油示例图
-            </button>
-            <button id="btnClearPhotos" type="button"
-              class="py-2 px-3 rounded-xl text-xs font-medium border border-black/10 text-[#6E6A65] hover:text-[#22201E] hover:bg-[#F8F8F8] transition">
-              清空
-            </button>
+            <span class="text-xs font-semibold text-[#18181B]">图片队列</span>
+            <span id="queueCountText" class="text-[11px] text-[#6E6E73]">0 张</span>
           </div>
-
-          <!-- 图片缩略图列表 -->
-          <div id="photoList" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-60 overflow-y-auto pr-0.5"></div>
-        </div>
-
-        <!-- 2. 拼图布局与尺寸模式 -->
-        <div class="panel-card p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-[#22201E]">2. 布局与尺寸模式</h2>
-            <span id="layoutSummary" class="text-[11px] text-[#6E6A65]">网格 2×2</span>
-          </div>
-
-          <!-- 模式切换 -->
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F3F2F0]">
-            <button id="modeGridBtn" type="button"
-              class="py-2 rounded-lg text-xs font-medium bg-white text-[#22201E] shadow-sm transition">
-              统一网格拼图
-            </button>
-            <button id="modeOriginalBtn" type="button"
-              class="py-2 rounded-lg text-xs font-medium text-[#6E6A65] hover:text-[#22201E] transition">
-              按图片原有大小拼
-            </button>
-          </div>
-
-          <!-- 快捷预设 -->
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-preset="1,2" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-black/10 hover:bg-[#F3F2F0]">1×2</button>
-            <button type="button" data-preset="1,3" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-black/10 hover:bg-[#F3F2F0]">1×3</button>
-            <button type="button" data-preset="3,1" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-black/10 hover:bg-[#F3F2F0]">3×1</button>
-            <button type="button" data-preset="2,2" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-black/10 hover:bg-[#F3F2F0]">2×2</button>
-            <button type="button" data-preset="2,3" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-black/10 hover:bg-[#F3F2F0]">2×3</button>
-            <button type="button" data-preset="3,3" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-black/10 hover:bg-[#F3F2F0]">3×3</button>
-            <button type="button" data-preset="4,2" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-black/10 hover:bg-[#F3F2F0]">4×2</button>
-          </div>
-
-          <!-- 行列自定义 -->
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="flex justify-between text-xs text-[#6E6A65] mb-1">
-                <span>行数</span><span id="rowsVal" class="font-medium text-[#22201E]">2</span>
-              </label>
-              <input id="rowsInput" type="range" min="1" max="8" value="2" class="cream-slider" />
-            </div>
-            <div>
-              <label class="flex justify-between text-xs text-[#6E6A65] mb-1">
-                <span>列数</span><span id="colsVal" class="font-medium text-[#22201E]">2</span>
-              </label>
-              <input id="colsInput" type="range" min="1" max="8" value="2" class="cream-slider" />
-            </div>
-          </div>
-
-          <!-- 网格专属选项 -->
-          <div id="gridOptions" class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-[#6E6A65] mb-1">单格宽高比</label>
-              <select id="cellAspect" class="w-full px-2.5 py-2 rounded-xl text-xs border border-black/10 bg-white">
-                <option value="1">1:1 正方形</option>
-                <option value="0.75">3:4 竖图</option>
-                <option value="0.8">4:5 INS</option>
-                <option value="1.333">4:3 横图</option>
-                <option value="1.5">3:2 胶片</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-[#6E6A65] mb-1">图片填充</label>
-              <select id="fitMode" class="w-full px-2.5 py-2 rounded-xl text-xs border border-black/10 bg-white">
-                <option value="cover">裁切铺满 (Cover)</option>
-                <option value="contain">完整留白 (Contain)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- 原图尺寸模式专属选项 -->
-          <div id="originalOptions" class="hidden space-y-3 p-3 rounded-xl bg-[#FAF9F7] border border-black/[0.06]">
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs text-[#6E6A65] mb-1">排版方向</label>
-                <select id="origFlow" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-black/10 bg-white">
-                  <option value="grid">按列换行流式</option>
-                  <option value="row">单行横向拼接</option>
-                  <option value="col">单列纵向拼接</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs text-[#6E6A65] mb-1">对齐方式</label>
-                <select id="origAlign" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-black/10 bg-white">
-                  <option value="start">顶部/左对齐</option>
-                  <option value="center">居中对齐</option>
-                  <option value="end">底部/右对齐</option>
-                </select>
-              </div>
-            </div>
-            <p class="text-[11px] text-[#6E6A65]">保留每张图片原有宽高比与像素分辨率（受导出宽度缩放控制）。</p>
-          </div>
-
-          <!-- 间距、圆角、外边距、画布宽度 -->
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="flex justify-between text-xs text-[#6E6A65] mb-1">
-                <span>图间距</span><span id="gapVal" class="font-medium text-[#22201E]">16px</span>
-              </label>
-              <input id="gapInput" type="range" min="0" max="80" value="16" class="cream-slider" />
-            </div>
-            <div>
-              <label class="flex justify-between text-xs text-[#6E6A65] mb-1">
-                <span>外边距</span><span id="padVal" class="font-medium text-[#22201E]">28px</span>
-              </label>
-              <input id="padInput" type="range" min="0" max="120" value="28" class="cream-slider" />
-            </div>
-            <div>
-              <label class="flex justify-between text-xs text-[#6E6A65] mb-1">
-                <span>圆角</span><span id="radiusVal" class="font-medium text-[#22201E]">12px</span>
-              </label>
-              <input id="radiusInput" type="range" min="0" max="64" value="12" class="cream-slider" />
-            </div>
-            <div>
-              <label class="flex justify-between text-xs text-[#6E6A65] mb-1">
-                <span>输出宽度</span><span id="widthVal" class="font-medium text-[#22201E]">1800px</span>
-              </label>
-              <input id="widthInput" type="range" min="800" max="3600" step="100" value="1800" class="cream-slider" />
-            </div>
-          </div>
-
-          <!-- 背景色预设 -->
-          <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="text-xs text-[#6E6A65]">背景底色</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-bg="#FFFFFF" class="bg-swatch w-6 h-6 rounded-full border border-black/15 bg-white" title="纯白"></button>
-              <button type="button" data-bg="#F8F8F8" class="bg-swatch w-6 h-6 rounded-full border border-black/15 bg-[#F8F8F8]" title="韩系浅灰"></button>
-              <button type="button" data-bg="#F3ECE2" class="bg-swatch w-6 h-6 rounded-full border border-black/15 bg-[#F3ECE2]" title="奶油米"></button>
-              <button type="button" data-bg="#E8ECE6" class="bg-swatch w-6 h-6 rounded-full border border-black/15 bg-[#E8ECE6]" title="莫兰迪绿"></button>
-              <button type="button" data-bg="#22201E" class="bg-swatch w-6 h-6 rounded-full border border-black/15 bg-[#22201E]" title="极简黑"></button>
-              <input id="bgColorInput" type="color" value="#FFFFFF" class="w-7 h-7 rounded-lg border border-black/10 cursor-pointer p-0.5 bg-white" />
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. 序号开关与 20 种美化序号样式 -->
-        <div class="panel-card p-4 sm:p-5 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm font-semibold text-[#22201E]">3. 序号与 20 款美化样式</h2>
-              <p class="text-[11px] text-[#6E6A65]">同步渲染至导出图片，所见即所得</p>
-            </div>
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <span class="text-xs text-[#6E6A65]">显示序号</span>
-              <input id="badgeEnabled" type="checkbox" checked class="w-4 h-4 accent-[#22201E] rounded cursor-pointer" />
+          <div class="flex items-center gap-1.5">
+            <button id="smartGridBtn" class="px-2.5 py-1 rounded-lg border border-[#EAEAEA] text-[11px] text-[#18181B] hover:bg-[#F8F8F8] active:scale-95">智能行列</button>
+            <button id="clearCollageBtn" class="px-2.5 py-1 rounded-lg border border-[#EAEAEA] text-[11px] text-[#6E6E73] hover:text-[#DC2626] active:scale-95">清空</button>
+            <label class="px-3 py-1 rounded-lg bg-[#18181B] text-white text-[11px] font-medium cursor-pointer hover:bg-[#333338] active:scale-95">
+              添加图片
+              <input id="collageFileInput" type="file" accept="image/*" multiple class="hidden" />
             </label>
           </div>
-
-          <div id="badgeControls" class="space-y-3">
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[11px] text-[#6E6A65] mb-1">位置</label>
-                <select id="badgePos" class="w-full px-2 py-1.5 rounded-lg text-xs border border-black/10 bg-white">
-                  <option value="top-left">左上</option>
-                  <option value="top-right">右上</option>
-                  <option value="bottom-left">左下</option>
-                  <option value="bottom-right">右下</option>
-                  <option value="center">居中</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] text-[#6E6A65] mb-1">起始编号</label>
-                <input id="badgeStart" type="number" min="0" max="999" value="1"
-                  class="w-full px-2 py-1.5 rounded-lg text-xs border border-black/10 bg-white" />
-              </div>
-              <div>
-                <label class="flex justify-between text-[11px] text-[#6E6A65] mb-1">
-                  <span>缩放</span><span id="badgeScaleVal">1.0x</span>
-                </label>
-                <input id="badgeScale" type="range" min="0.65" max="1.6" step="0.05" value="1" class="cream-slider" />
-              </div>
-            </div>
-
-            <!-- 20 种样式网格 -->
-            <div id="badgeStyleGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-0.5"></div>
-          </div>
         </div>
-
-        <!-- 4. 保存与导出 -->
-        <div class="panel-card p-4 sm:p-5 space-y-3">
-          <h2 class="text-sm font-semibold text-[#22201E]">4. 导出保存</h2>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] text-[#6E6A65] mb-1">导出格式</label>
-              <select id="exportFormat" class="w-full px-2.5 py-2 rounded-xl text-xs border border-black/10 bg-white">
-                <option value="image/png">PNG (无损)</option>
-                <option value="image/jpeg">JPG (适合分享)</option>
-                <option value="image/webp">WEBP (体积小)</option>
-              </select>
-            </div>
-            <div>
-              <label class="flex justify-between text-[11px] text-[#6E6A65] mb-1">
-                <span>画质</span><span id="exportQualityVal">92%</span>
-              </label>
-              <input id="exportQuality" type="range" min="0.3" max="1" step="0.02" value="0.92" class="cream-slider mt-2" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="btnDownloadCollage" type="button"
-              class="py-2.5 px-3 rounded-xl text-xs font-medium bg-[#22201E] text-white hover:bg-[#383532] transition">
-              下载拼图
-            </button>
-            <button id="btnSendToCompress" type="button"
-              class="py-2.5 px-3 rounded-xl text-xs font-medium bg-[#8D9B87] text-white hover:bg-[#7A8874] transition">
-              送入压缩工作台
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 右侧实时拼图预览区 -->
-      <div class="lg:col-span-7 xl:col-span-8 space-y-3">
-        <div class="panel-card p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-sm font-semibold text-[#22201E]">拼好预览图</h2>
-              <p id="canvasMeta" class="text-xs text-[#6E6A65]">等待渲染...</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="text-xs text-[#6E6A65]">预览缩放</label>
-              <input id="previewZoom" type="range" min="0.35" max="1.2" step="0.05" value="1" class="w-24 cream-slider" />
-              <span id="previewZoomVal" class="text-xs font-medium w-10 text-right">100%</span>
-              <button id="btnMobilePreview" type="button"
-                class="md:hidden px-2.5 py-1.5 rounded-lg text-xs border border-black/10 bg-white">
-                大图
-              </button>
-            </div>
-          </div>
-
-          <div class="checker-bg rounded-2xl border border-black/[0.07] p-4 sm:p-8 flex items-center justify-center min-h-[420px] sm:min-h-[620px] overflow-auto">
-            <canvas id="collageCanvas" class="max-w-full h-auto rounded-xl shadow-[0_14px_38px_rgba(34,32,30,0.12)] transition-transform duration-150"></canvas>
-          </div>
+        <div id="imageQueue" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 min-h-[84px] items-center">
+          <div class="text-xs text-[#9E9EA4] py-4 w-full text-center">暂无图片，点击右上角「添加图片」批量导入</div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 压缩工作台视图 ==================== -->
-    <section id="viewCompress" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-5 panel-card p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-semibold text-[#22201E]">图片压缩工作台</h2>
-            <button id="btnBackToCollage" type="button"
-              class="text-xs text-[#6E6A65] hover:text-[#22201E] underline">
-              返回拼图
-            </button>
-          </div>
+    <!-- Right/Bottom: Controls Panel -->
+    <aside class="lg:col-span-5 flex flex-col gap-3 min-w-0">
 
-          <div id="compressDropZone"
-            class="border border-dashed border-black/20 rounded-2xl p-4 text-center bg-[#FAF9F7] hover:bg-[#F4F2EE] transition cursor-pointer">
-            <input id="compressFileInput" type="file" accept="image/*" class="hidden" />
-            <div class="text-xs sm:text-sm font-medium text-[#22201E]">选择或拖拽任意图片进行压缩</div>
-            <div class="text-[11px] text-[#6E6A65] mt-1">也可直接从“拼图工坊”点击“送入压缩工作台”</div>
-          </div>
+      <!-- Section Tabs inside Settings -->
+      <div class="bg-white border border-[#EAEAEA] rounded-2xl p-1 flex gap-1">
+        <button data-panel="layout" class="panel-tab flex-1 py-2 rounded-xl text-xs font-medium bg-[#18181B] text-white transition">版式与尺寸</button>
+        <button data-panel="badges" class="panel-tab flex-1 py-2 rounded-xl text-xs font-medium text-[#6E6E73] hover:text-[#18181B] transition">序号标注 (20款)</button>
+        <button data-panel="style" class="panel-tab flex-1 py-2 rounded-xl text-xs font-medium text-[#6E6E73] hover:text-[#18181B] transition">边距与外观</button>
+      </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-[#6E6A65] mb-1">输出格式</label>
-              <select id="compFormat" class="w-full px-3 py-2 rounded-xl text-xs border border-black/10 bg-white">
-                <option value="image/jpeg">JPG (推荐压缩)</option>
-                <option value="image/webp">WEBP (超高压缩率)</option>
-                <option value="image/png">PNG (保留透明)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-[#6E6A65] mb-1">目标大小 (KB, 0=不限)</label>
-              <input id="compTargetKB" type="number" min="0" max="20000" step="50" value="0"
-                class="w-full px-3 py-2 rounded-xl text-xs border border-black/10 bg-white" />
-            </div>
-          </div>
-
+      <!-- PANEL 1: Layout & Size -->
+      <div id="panel-layout" class="settings-panel bg-white border border-[#EAEAEA] rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
           <div>
-            <label class="flex justify-between text-xs text-[#6E6A65] mb-1">
-              <span>画质设置</span><span id="compQualityVal" class="font-medium text-[#22201E]">82%</span>
-            </label>
-            <input id="compQuality" type="range" min="0.1" max="1" step="0.02" value="0.82" class="cream-slider" />
+            <div class="text-xs font-semibold">原图尺寸拼接模式</div>
+            <div class="text-[11px] text-[#6E6E73]">尽可能保留每张图片原始分辨率，不强制统一缩小</div>
           </div>
+          <button id="originalSizeToggle" role="switch" aria-checked="false"
+            class="w-11 h-6 rounded-full bg-[#E5E5E3] p-0.5 transition flex items-center">
+            <span class="w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+          </button>
+        </div>
 
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="flex justify-between text-xs text-[#6E6A65] mb-1">
-              <span>最大边长限制 (0=原尺寸)</span><span id="compMaxEdgeVal" class="font-medium text-[#22201E]">1600px</span>
-            </label>
-            <input id="compMaxEdge" type="range" min="0" max="3600" step="100" value="1600" class="cream-slider" />
+            <label class="block text-[11px] text-[#6E6E73] mb-1">行数 (Rows)</label>
+            <input id="rowsInput" type="number" min="1" max="20" value="2"
+              class="w-full h-9 px-3 rounded-xl border border-[#EAEAEA] text-sm tabular-nums focus:outline-none focus:border-[#18181B]" />
           </div>
-
-          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
-            <div class="p-3 rounded-xl bg-[#FAF9F7] border border-black/[0.06]">
-              <div class="text-[11px] text-[#6E6A65]">原图体积</div>
-              <div id="compOrigSize" class="text-xs sm:text-sm font-semibold mt-0.5">-</div>
-            </div>
-            <div class="p-3 rounded-xl bg-[#FAF9F7] border border-black/[0.06]">
-              <div class="text-[11px] text-[#6E6A65]">压缩后</div>
-              <div id="compNewSize" class="text-xs sm:text-sm font-semibold text-[#22201E] mt-0.5">-</div>
-            </div>
-            <div class="p-3 rounded-xl bg-[#FAF9F7] border border-black/[0.06]">
-              <div class="text-[11px] text-[#6E6A65]">节省比例</div>
-              <div id="compRatio" class="text-xs sm:text-sm font-semibold text-[#8D9B87] mt-0.5">-</div>
-            </div>
-          </div>
-
-          <div class="flex gap-2">
-            <button id="btnRunCompress" type="button"
-              class="flex-1 py-2.5 px-4 rounded-xl text-xs font-medium bg-[#F3F2F0] hover:bg-[#EAE7E2] text-[#22201E] transition">
-              重新压缩
-            </button>
-            <button id="btnDownloadCompressed" type="button"
-              class="flex-1 py-2.5 px-4 rounded-xl text-xs font-medium bg-[#22201E] text-white hover:bg-[#383532] transition">
-              下载压缩图
-            </button>
+          <div>
+            <label class="block text-[11px] text-[#6E6E73] mb-1">列数 (Cols)</label>
+            <input id="colsInput" type="number" min="1" max="20" value="2"
+              class="w-full h-9 px-3 rounded-xl border border-[#EAEAEA] text-sm tabular-nums focus:outline-none focus:border-[#18181B]" />
           </div>
         </div>
 
-        <div class="lg:col-span-7 panel-card p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-[#22201E]">压缩结果预览</h3>
-            <span id="compDims" class="text-xs text-[#6E6A65]">-</span>
+        <div>
+          <label class="block text-[11px] text-[#6E6E73] mb-1.5">图片适配方式</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-fit="cover" class="fit-btn py-2 rounded-xl border border-[#18181B] bg-[#18181B] text-white text-xs font-medium">裁剪填充</button>
+            <button data-fit="contain" class="fit-btn py-2 rounded-xl border border-[#EAEAEA] text-[#6E6E73] text-xs font-medium">完整显示</button>
+            <button data-fit="uniform" class="fit-btn py-2 rounded-xl border border-[#EAEAEA] text-[#6E6E73] text-xs font-medium">统一比例</button>
           </div>
-          <div class="checker-bg rounded-2xl border border-black/[0.07] p-5 min-h-[420px] flex items-center justify-center">
-            <img id="compPreviewImg" alt="压缩预览" class="max-w-full max-h-[540px] rounded-xl shadow-md hidden" />
-            <div id="compEmptyHint" class="text-xs text-[#6E6A65]">暂无待压缩图片</div>
+        </div>
+
+        <div id="overallSizeGroup" class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#6E6E73]">整体拼图宽度</span>
+              <span id="canvasWidthVal" class="font-medium tabular-nums">1800 px</span>
+            </div>
+            <input id="canvasWidthSlider" type="range" min="600" max="4096" step="64" value="1800" class="k-slider" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#6E6E73]">单格比例 (高/宽)</span>
+              <span id="cellRatioVal" class="font-medium tabular-nums">1.00</span>
+            </div>
+            <input id="cellRatioSlider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="k-slider" />
+          </div>
+        </div>
+
+        <div id="cellScaleGroup" class="hidden">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#6E6E73]">单张原图缩放倍率</span>
+            <span id="cellScaleVal" class="font-medium tabular-nums">100%</span>
+          </div>
+          <input id="cellScaleSlider" type="range" min="25" max="150" step="5" value="100" class="k-slider" />
+        </div>
+      </div>
+
+      <!-- PANEL 2: Number Badge System (20 Styles) -->
+      <div id="panel-badges" class="settings-panel hidden bg-white border border-[#EAEAEA] rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold">序号标注开关</div>
+            <div class="text-[11px] text-[#6E6E73]">随图片排序自动更新，支持逐张微调</div>
+          </div>
+          <button id="badgeToggle" role="switch" aria-checked="true"
+            class="w-11 h-6 rounded-full bg-[#18181B] p-0.5 transition flex items-center">
+            <span class="w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-5"></span>
+          </button>
+        </div>
+
+        <!-- 20 Built-in Badge Styles Picker -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] text-[#6E6E73]">内置 20 种序号样式</span>
+            <span id="activeStyleName" class="text-[11px] font-medium text-[#18181B]">01 · 极简圆点</span>
+          </div>
+          <div id="badgeStyleGrid" class="grid grid-cols-5 gap-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Target Selector: All vs Single Slot -->
+        <div class="flex items-center gap-2 bg-[#F8F8F8] p-2 rounded-xl border border-[#EAEAEA]">
+          <select id="badgeTargetSelect" class="flex-1 bg-white border border-[#EAEAEA] rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="all">批量统一修改 (全部序号)</option>
+          </select>
+          <button id="resetSingleBadgeBtn" class="px-2.5 py-1.5 rounded-lg border border-[#EAEAEA] bg-white text-[11px] text-[#6E6E73] hover:text-[#18181B]">重置当前</button>
+        </div>
+
+        <!-- Start Number & Position -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-[#6E6E73] mb-1">起始数字</label>
+            <input id="badgeStartInput" type="number" min="0" max="999" value="1"
+              class="w-full h-9 px-3 rounded-xl border border-[#EAEAEA] text-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-[#6E6E73] mb-1">序号位置</label>
+            <select id="badgePosSelect" class="w-full h-9 px-2.5 rounded-xl border border-[#EAEAEA] text-xs bg-white">
+              <option value="top-left">左上角</option>
+              <option value="top-right">右上角</option>
+              <option value="bottom-left">左下角</option>
+              <option value="bottom-right">右下角</option>
+              <option value="center">正中心</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Sliders: Size, Opacity, Radius -->
+        <div class="space-y-2.5">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#6E6E73]">序号大小</span>
+              <span id="badgeSizeVal" class="tabular-nums font-medium">36 px</span>
+            </div>
+            <input id="badgeSizeSlider" type="range" min="16" max="140" step="2" value="36" class="k-slider" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#6E6E73]">不透明度</span>
+              <span id="badgeOpacityVal" class="tabular-nums font-medium">100%</span>
+            </div>
+            <input id="badgeOpacitySlider" type="range" min="10" max="100" step="5" value="100" class="k-slider" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#6E6E73]">圆角半径</span>
+              <span id="badgeRadiusVal" class="tabular-nums font-medium">999 px</span>
+            </div>
+            <input id="badgeRadiusSlider" type="range" min="0" max="999" step="2" value="999" class="k-slider" />
+          </div>
+        </div>
+
+        <!-- Colors & Border -->
+        <div class="grid grid-cols-3 gap-2">
+          <label class="flex flex-col gap-1 text-[11px] text-[#6E6E73]">
+            文字颜色
+            <input id="badgeColorInput" type="color" value="#FFFFFF" class="w-full h-8 rounded-lg border border-[#EAEAEA] cursor-pointer" />
+          </label>
+          <label class="flex flex-col gap-1 text-[11px] text-[#6E6E73]">
+            背景颜色
+            <input id="badgeBgInput" type="color" value="#18181B" class="w-full h-8 rounded-lg border border-[#EAEAEA] cursor-pointer" />
+          </label>
+          <label class="flex flex-col gap-1 text-[11px] text-[#6E6E73]">
+            边框颜色
+            <input id="badgeBorderInput" type="color" value="#FFFFFF" class="w-full h-8 rounded-lg border border-[#EAEAEA] cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- Custom Font Upload -->
+        <div class="pt-1 border-t border-[#EAEAEA] flex items-center justify-between gap-2">
+          <span id="customFontLabel" class="text-[11px] text-[#6E6E73] truncate">自定义字体：未上传</span>
+          <label class="px-3 py-1.5 rounded-lg border border-[#EAEAEA] text-[11px] font-medium cursor-pointer hover:bg-[#F8F8F8] shrink-0">
+            上传字体
+            <input id="customFontInput" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- PANEL 3: Spacing & Appearance -->
+      <div id="panel-style" class="settings-panel hidden bg-white border border-[#EAEAEA] rounded-2xl p-4 space-y-4">
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#6E6E73]">图片间距 (Gap)</span>
+            <span id="gapVal" class="tabular-nums font-medium">16 px</span>
+          </div>
+          <input id="gapSlider" type="range" min="0" max="160" step="2" value="16" class="k-slider" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#6E6E73]">外边距 (Padding)</span>
+            <span id="paddingVal" class="tabular-nums font-medium">24 px</span>
+          </div>
+          <input id="paddingSlider" type="range" min="0" max="240" step="2" value="24" class="k-slider" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#6E6E73]">图片圆角</span>
+            <span id="radiusVal" class="tabular-nums font-medium">12 px</span>
+          </div>
+          <input id="radiusSlider" type="range" min="0" max="160" step="2" value="12" class="k-slider" />
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs text-[#6E6E73]">拼图背景颜色</span>
+          <div class="flex items-center gap-2">
+            <button data-bg="#FFFFFF" class="bg-swatch w-6 h-6 rounded-full border border-[#D6D6D3] bg-white"></button>
+            <button data-bg="#F8F8F8" class="bg-swatch w-6 h-6 rounded-full border border-[#D6D6D3] bg-[#F8F8F8]"></button>
+            <button data-bg="#18181B" class="bg-swatch w-6 h-6 rounded-full border border-[#D6D6D3] bg-[#18181B]"></button>
+            <input id="bgColorInput" type="color" value="#FFFFFF" class="w-8 h-7 rounded-lg border border-[#EAEAEA] cursor-pointer" />
           </div>
         </div>
       </div>
-    </section>
+
+    </aside>
   </main>
 
-  <!-- 备用保存 / 放大预览模态框（确保任何环境下都能长按或另存为） -->
-  <div id="saveModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-black/10 shadow-2xl">
-      <div class="px-5 py-4 border-b border-black/[0.07] flex items-center justify-between">
+  <!-- ========================================================================
+       TAB 2: IMAGE COMPRESSION WORKBENCH (压缩工作台)
+       ======================================================================== -->
+  <main id="viewCompress" class="hidden flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+    <div class="bg-white border border-[#EAEAEA] rounded-2xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h3 id="modalTitle" class="text-sm font-semibold text-[#22201E]">图片预览与保存</h3>
-          <p id="modalSub" class="text-[11px] text-[#6E6A65]">若自动下载被拦截，可直接长按或右键选择“存储图像”</p>
+          <h2 class="text-sm font-semibold">图片压缩工作台</h2>
+          <p class="text-xs text-[#6E6E73]">本地批量压缩、格式转换与尺寸调整，不影响原始图片</p>
         </div>
-        <button id="btnCloseModal" type="button" class="px-3 py-1.5 rounded-xl text-xs bg-[#F3F2F0] hover:bg-[#E7E5E0]">
-          关闭
-        </button>
-      </div>
-      <div class="flex-1 overflow-auto checker-bg p-5 flex items-center justify-center">
-        <img id="modalImage" alt="导出预览" class="max-w-full max-h-[60vh] rounded-xl shadow-lg" />
-      </div>
-      <div class="px-5 py-3.5 border-t border-black/[0.07] flex flex-wrap items-center justify-between gap-2 bg-white">
-        <span id="modalInfo" class="text-xs text-[#6E6A65]">-</span>
         <div class="flex items-center gap-2">
-          <a id="modalDownloadLink" download="collage.png"
-            class="px-4 py-2 rounded-xl text-xs font-medium bg-[#22201E] text-white hover:bg-[#383532] transition">
-            直接下载
-          </a>
+          <label class="px-3.5 py-2 rounded-xl bg-[#18181B] text-white text-xs font-medium cursor-pointer hover:bg-[#333338] active:scale-95">
+            导入图片
+            <input id="compressFileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
+          </label>
+          <button id="batchCompressBtn" class="px-3.5 py-2 rounded-xl border border-[#EAEAEA] text-xs font-medium hover:bg-[#F8F8F8] active:scale-95">
+            批量压缩
+          </button>
+          <button id="batchZipBtn" class="px-3.5 py-2 rounded-xl border border-[#18181B] text-xs font-medium hover:bg-[#F8F8F8] active:scale-95">
+            打包下载 ZIP
+          </button>
         </div>
+      </div>
+
+      <!-- Compression Settings Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pb-4 border-b border-[#EAEAEA]">
+        <div>
+          <label class="block text-[11px] text-[#6E6E73] mb-1">输出格式</label>
+          <select id="compFormat" class="w-full h-9 px-2.5 rounded-xl border border-[#EAEAEA] text-xs bg-white">
+            <option value="image/jpeg">JPG / JPEG</option>
+            <option value="image/webp">WebP</option>
+            <option value="image/png">PNG</option>
+          </select>
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-[#6E6E73]">压缩质量</span>
+            <span id="compQualityVal" class="font-medium tabular-nums">80%</span>
+          </div>
+          <input id="compQuality" type="range" min="10" max="100" step="1" value="80" class="k-slider mt-2" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-[#6E6E73]">缩放比例</span>
+            <span id="compScaleVal" class="font-medium tabular-nums">100%</span>
+          </div>
+          <input id="compScale" type="range" min="10" max="100" step="5" value="100" class="k-slider mt-2" />
+        </div>
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <label class="block text-[11px] text-[#6E6E73] mb-1">指定宽度 (可选)</label>
+            <input id="compWidth" type="number" min="1" placeholder="自动" class="w-full h-9 px-2.5 rounded-xl border border-[#EAEAEA] text-xs tabular-nums" />
+          </div>
+          <button id="compAspectLock" class="h-9 px-3 rounded-xl border border-[#18181B] bg-[#18181B] text-white text-xs" title="锁定宽高比">锁比</button>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div id="compSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 py-3 text-xs">
+        <div class="bg-[#F8F8F8] rounded-xl p-3 border border-[#EAEAEA]">
+          <div class="text-[#6E6E73] text-[11px]">原始总大小</div>
+          <div id="compOrigTotal" class="font-semibold tabular-nums mt-0.5">0 B</div>
+        </div>
+        <div class="bg-[#F8F8F8] rounded-xl p-3 border border-[#EAEAEA]">
+          <div class="text-[#6E6E73] text-[11px]">压缩后总大小</div>
+          <div id="compNewTotal" class="font-semibold tabular-nums mt-0.5">0 B</div>
+        </div>
+        <div class="bg-[#F8F8F8] rounded-xl p-3 border border-[#EAEAEA]">
+          <div class="text-[#6E6E73] text-[11px]">节省空间</div>
+          <div id="compSavedTotal" class="font-semibold tabular-nums text-[#15803D] mt-0.5">0 B</div>
+        </div>
+        <div class="bg-[#F8F8F8] rounded-xl p-3 border border-[#EAEAEA]">
+          <div class="text-[#6E6E73] text-[11px]">压缩比例</div>
+          <div id="compRatioTotal" class="font-semibold tabular-nums mt-0.5">0%</div>
+        </div>
+      </div>
+
+      <!-- Compression Items List -->
+      <div id="compressList" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-1">
+        <div class="col-span-full text-center py-10 text-xs text-[#9E9EA4]">尚未导入图片，支持批量添加 PNG / JPG / WebP</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       Export & Save Modal (iOS Safari / Web Share API / Blob)
+       ======================================================================== -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-[#EAEAEA] p-5 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.12)]" style="padding-bottom: calc(1.25rem + var(--safe-bottom));">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">导出与保存拼图</h3>
+        <button id="closeExportBtn" class="w-8 h-8 rounded-full bg-[#F8F8F8] text-xs">✕</button>
+      </div>
+
+      <!-- Export Modes -->
+      <div class="grid grid-cols-4 gap-1.5">
+        <button data-preset="original" class="preset-btn py-2 rounded-xl border border-[#EAEAEA] text-[11px] font-medium">原始画质</button>
+        <button data-preset="high" class="preset-btn py-2 rounded-xl border border-[#18181B] bg-[#18181B] text-white text-[11px] font-medium">高质量</button>
+        <button data-preset="standard" class="preset-btn py-2 rounded-xl border border-[#EAEAEA] text-[11px] font-medium">标准</button>
+        <button data-preset="compact" class="preset-btn py-2 rounded-xl border border-[#EAEAEA] text-[11px] font-medium">压缩</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] text-[#6E6E73] mb-1">导出格式</label>
+          <select id="exportFormat" class="w-full h-9 px-2.5 rounded-xl border border-[#EAEAEA] text-xs bg-white">
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPG / JPEG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-[#6E6E73] mb-1">导出分辨率倍率</label>
+          <select id="exportScale" class="w-full h-9 px-2.5 rounded-xl border border-[#EAEAEA] text-xs bg-white">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1.0× (当前)</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2.0×</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="exportQualityRow">
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-[#6E6E73]">JPG / WebP 质量</span>
+          <span id="exportQualityVal" class="tabular-nums font-medium">92%</span>
+        </div>
+        <input id="exportQuality" type="range" min="10" max="100" step="1" value="92" class="k-slider" />
+      </div>
+
+      <div class="bg-[#F8F8F8] rounded-xl p-3 border border-[#EAEAEA] flex items-center justify-between text-xs">
+        <span class="text-[#6E6E73]">预计输出与大小</span>
+        <span id="exportEstimate" class="font-medium tabular-nums">计算中...</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="sharePhotoBtn" class="w-full py-3 rounded-xl border border-[#18181B] text-[#18181B] text-xs font-medium hover:bg-[#F8F8F8] active:scale-[0.99]">
+          保存到照片 / 分享
+        </button>
+        <button id="downloadFileBtn" class="w-full py-3 rounded-xl bg-[#18181B] text-white text-xs font-medium hover:bg-[#333338] active:scale-[0.99]">
+          下载到本地文件
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Toast 提示 -->
-  <div id="toast"
-    class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-[#22201E] text-white text-xs shadow-lg transition-all duration-200 toast-exit pointer-events-none">
-    提示
-  </div>
+  <!-- Toast Container -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 z-[60] bg-[#18181B] text-white text-xs px-4 py-2.5 rounded-full shadow-lg toast-anim"></div>
 
   <script>
-    /**
-     * 20 种美化序号样式定义
-     * 每种样式都包含名称与 Canvas 绘制函数 drawBadge(ctx, text, x, y, size, opts)
-     */
-    const BADGE_STYLES = [
-      { id: 1, name: "极简黑圈", draw: (ctx, t, x, y, s) => {
-        roundCircle(ctx, x, y, s * 0.56, "#22201E", null, 0);
-        drawText(ctx, t, x, y, s * 0.5, "#FFFFFF", "600");
-      }},
-      { id: 2, name: "奶油白胶囊", draw: (ctx, t, x, y, s) => {
-        const w = Math.max(s * 1.25, ctx.measureText(t).width + s * 0.7);
-        pillRect(ctx, x - w / 2, y - s * 0.45, w, s * 0.9, "#FAF8F5", "rgba(34,32,30,0.18)", 1.5);
-        drawText(ctx, t, x, y, s * 0.46, "#22201E", "600");
-      }},
-      { id: 3, name: "韩系胶片框", draw: (ctx, t, x, y, s) => {
-        pillRect(ctx, x - s * 0.55, y - s * 0.55, s * 1.1, s * 1.1, "#181716", "#E6DDD2", 2);
-        drawText(ctx, t, x, y, s * 0.46, "#F5EFE6", "500", "monospace");
-      }},
-      { id: 4, name: "法式波点徽章", draw: (ctx, t, x, y, s) => {
-        roundCircle(ctx, x, y, s * 0.62, "#F6EFE8", "#B98B73", 2);
-        roundCircle(ctx, x + s * 0.42, y - s * 0.42, s * 0.12, "#B98B73", null, 0);
-        drawText(ctx, t, x, y, s * 0.46, "#5C4337", "600");
-      }},
-      { id: 5, name: "双层描边圆", draw: (ctx, t, x, y, s) => {
-        roundCircle(ctx, x, y, s * 0.62, "rgba(255,255,255,0.92)", "#22201E", 1.5);
-        roundCircle(ctx, x, y, s * 0.49, null, "#22201E", 1);
-        drawText(ctx, t, x, y, s * 0.44, "#22201E", "600");
-      }},
-      { id: 6, name: "斜体衬线标", draw: (ctx, t, x, y, s) => {
-        pillRect(ctx, x - s * 0.58, y - s * 0.45, s * 1.16, s * 0.9, "#FFFFFF", "rgba(0,0,0,0.12)", 1);
-        drawText(ctx, t, x, y, s * 0.52, "#22201E", "italic 600", "Georgia, serif");
-      }},
-      { id: 7, name: "拍立得标签", draw: (ctx, t, x, y, s) => {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(-0.08);
-        pillRect(ctx, -s * 0.62, -s * 0.68, s * 1.24, s * 1.36, "#FFFFFF", "rgba(0,0,0,0.12)", 1);
-        pillRect(ctx, -s * 0.48, -s * 0.54, s * 0.96, s * 0.62, "#EAE5DD", null, 0);
-        drawText(ctx, t, 0, s * 0.36, s * 0.36, "#22201E", "600");
-        ctx.restore();
-      }},
-      { id: 8, name: "毛玻璃圆标", draw: (ctx, t, x, y, s) => {
-        roundCircle(ctx, x, y, s * 0.58, "rgba(255,255,255,0.58)", "rgba(255,255,255,0.9)", 2);
-        drawText(ctx, t, x, y, s * 0.48, "#22201E", "700");
-      }},
-      { id: 9, name: "下划线索引", draw: (ctx, t, x, y, s) => {
-        pillRect(ctx, x - s * 0.55, y - s * 0.45, s * 1.1, s * 0.9, "rgba(255,255,255,0.88)", null, 0);
-        drawText(ctx, t, x, y - s * 0.05, s * 0.48, "#22201E", "600");
-        ctx.beginPath();
-        ctx.moveTo(x - s * 0.38, y + s * 0.28);
-        ctx.lineTo(x + s * 0.38, y + s * 0.28);
-        ctx.strokeStyle = "#22201E";
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-      }},
-      { id: 10, name: "聊天气泡标", draw: (ctx, t, x, y, s) => {
-        pillRect(ctx, x - s * 0.58, y - s * 0.52, s * 1.16, s * 0.9, "#8D9B87", null, 0);
-        ctx.beginPath();
-        ctx.moveTo(x - s * 0.15, y + s * 0.38);
-        ctx.lineTo(x + s * 0.15, y + s * 0.38);
-        ctx.lineTo(x, y + s * 0.64);
-        ctx.closePath();
-        ctx.fillStyle = "#8D9B87";
-        ctx.fill();
-        drawText(ctx, t, x, y - s * 0.06, s * 0.46, "#FFFFFF", "600");
-      }},
-      { id: 11, name: "书签角标", draw: (ctx, t, x, y, s) => {
-        ctx.beginPath();
-        ctx.moveTo(x - s * 0.5, y - s * 0.62);
-        ctx.lineTo(x + s * 0.5, y - s * 0.62);
-        ctx.lineTo(x + s * 0.5, y + s * 0.56);
-        ctx.lineTo(x, y + s * 0.28);
-        ctx.lineTo(x - s * 0.5, y + s * 0.56);
-        ctx.closePath();
-        ctx.fillStyle = "#B98B73";
-        ctx.fill();
-        drawText(ctx, t, x, y - s * 0.1, s * 0.45, "#FFFFFF", "600");
-      }},
-      { id: 12, name: "像素复古框", draw: (ctx, t, x, y, s) => {
-        ctx.fillStyle = "#22201E";
-        ctx.fillRect(x - s * 0.52 + 4, y - s * 0.52 + 4, s * 1.04, s * 1.04);
-        ctx.fillStyle = "#F7F3EB";
-        ctx.fillRect(x - s * 0.52, y - s * 0.52, s * 1.04, s * 1.04);
-        ctx.strokeStyle = "#22201E";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x - s * 0.52, y - s * 0.52, s * 1.04, s * 1.04);
-        drawText(ctx, t, x, y, s * 0.46, "#22201E", "700", "monospace");
-      }},
-      { id: 13, name: "霓虹细线框", draw: (ctx, t, x, y, s) => {
-        pillRect(ctx, x - s * 0.55, y - s * 0.52, s * 1.1, s * 1.04, "rgba(34,32,30,0.75)", "#D8E2DC", 1.8);
-        drawText(ctx, t, x, y, s * 0.46, "#FFFFFF", "600");
-      }},
-      { id: 14, name: "印章圆环", draw: (ctx, t, x, y, s) => {
-        ctx.save();
-        ctx.setLineDash([4, 3]);
-        roundCircle(ctx, x, y, s * 0.6, "rgba(255,255,255,0.88)", "#9E5A4A", 2);
-        ctx.restore();
-        drawText(ctx, t, x, y, s * 0.46, "#9E5A4A", "700");
-      }},
-      { id: 15, name: "错位阴影方", draw: (ctx, t, x, y, s) => {
-        pillRect(ctx, x - s * 0.42, y - s * 0.42, s * 1.02, s * 1.02, "#E6DDD2", null, 0);
-        pillRect(ctx, x - s * 0.58, y - s * 0.58, s * 1.02, s * 1.02, "#FFFFFF", "#22201E", 1.5);
-        drawText(ctx, t, x - s * 0.07, y - s * 0.07, s * 0.45, "#22201E", "600");
-      }},
-      { id: 16, name: "金属奶油感", draw: (ctx, t, x, y, s) => {
-        const g = ctx.createLinearGradient(x - s * 0.6, y - s * 0.6, x + s * 0.6, y + s * 0.6);
-        g.addColorStop(0, "#FFFDF9");
-        g.addColorStop(0.5, "#DFD5C7");
-        g.addColorStop(1, "#B8A996");
-        roundCircle(ctx, x, y, s * 0.58, g, "rgba(255,255,255,0.8)", 1.5);
-        drawText(ctx, t, x, y, s * 0.46, "#2E2A26", "700");
-      }},
-      { id: 17, name: "手账胶带标", draw: (ctx, t, x, y, s) => {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(0.06);
-        pillRect(ctx, -s * 0.72, -s * 0.36, s * 1.44, s * 0.72, "rgba(218, 206, 189, 0.92)", "rgba(255,255,255,0.6)", 1);
-        drawText(ctx, t, 0, 0, s * 0.44, "#3B352F", "600");
-        ctx.restore();
-      }},
-      { id: 18, name: "半透明角罩", draw: (ctx, t, x, y, s) => {
-        pillRect(ctx, x - s * 0.62, y - s * 0.45, s * 1.24, s * 0.9, "rgba(34,32,30,0.42)", null, 0);
-        drawText(ctx, t, x, y, s * 0.5, "#FFFFFF", "600");
-      }},
-      { id: 19, name: "星芒花边徽章", draw: (ctx, t, x, y, s) => {
-        const spikes = 10;
-        const outerR = s * 0.66;
-        const innerR = s * 0.52;
-        ctx.beginPath();
-        for (let i = 0; i < spikes * 2; i++) {
-          const r = i % 2 === 0 ? outerR : innerR;
-          const a = (i * Math.PI) / spikes;
-          const px = x + Math.cos(a) * r;
-          const py = y + Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fillStyle = "#F4EFE8";
-        ctx.fill();
-        ctx.strokeStyle = "#22201E";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-        drawText(ctx, t, x, y, s * 0.44, "#22201E", "700");
-      }},
-      { id: 20, name: "编号条形码风", draw: (ctx, t, x, y, s) => {
-        pillRect(ctx, x - s * 0.65, y - s * 0.48, s * 1.3, s * 0.96, "#FFFFFF", "#22201E", 1.2);
-        ctx.fillStyle = "#22201E";
-        const bars = [2, 1, 3, 1, 2];
-        let bx = x - s * 0.52;
-        bars.forEach((bw, idx) => {
-          ctx.fillRect(bx, y - s * 0.34, bw * 1.4, s * 0.24);
-          bx += bw * 2.6 + (idx % 2);
-        });
-        drawText(ctx, `NO.${t}`, x, y + s * 0.22, s * 0.32, "#22201E", "700", "monospace");
-      }}
-    ];
+    /* ========================================================================
+       Utilities: Formatting, Toast, Memory Guards, Minimal Pure-JS ZIP Builder
+       ======================================================================== */
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-    function roundCircle(ctx, x, y, r, fill, stroke, lw) {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke && lw) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-    }
-
-    function pillRect(ctx, x, y, w, h, fill, stroke, lw) {
-      const r = Math.min(w, h, 14) * 0.45;
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke && lw) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-    }
-
-    function drawText(ctx, text, x, y, size, color, weight = "600", family = "Inter, sans-serif") {
-      ctx.save();
-      ctx.font = `${weight} ${Math.max(10, size)}px ${family}`;
-      ctx.fillStyle = color;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(text), x, y);
-      ctx.restore();
-    }
-
-    // 应用状态
-    const state = {
-      photos: [], // { id, name, img, width, height, url }
-      replaceTargetId: null,
-      mode: "grid", // "grid" | "original"
-      rows: 2,
-      cols: 2,
-      cellAspect: 1,
-      fitMode: "cover",
-      origFlow: "grid",
-      origAlign: "start",
-      gap: 16,
-      padding: 28,
-      radius: 12,
-      outputWidth: 1800,
-      bgColor: "#FFFFFF",
-      badgeEnabled: true,
-      badgeStyleId: 1,
-      badgePos: "top-left",
-      badgeStart: 1,
-      badgeScale: 1,
-      exportFormat: "image/png",
-      exportQuality: 0.92,
-      previewZoom: 1,
-      compressSource: null, // { blob, url, width, height, name }
-      compressResult: null  // { blob, url, width, height }
-    };
-
-    const $ = (id) => document.getElementById(id);
-
-    function showToast(msg) {
-      const el = $("toast");
+    function showToast(msg, duration = 2400) {
+      const el = $('#toast');
       el.textContent = msg;
-      el.classList.remove("toast-exit");
-      el.classList.add("toast-enter");
+      el.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => {
-        el.classList.remove("toast-enter");
-        el.classList.add("toast-exit");
-      }, 2400);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), duration);
     }
 
     function formatBytes(bytes) {
-      if (!bytes && bytes !== 0) return "-";
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
     }
 
-    // 初始化 20 种序号样式缩略图
-    function renderBadgeStyleGrid() {
-      const grid = $("badgeStyleGrid");
-      grid.innerHTML = "";
-      BADGE_STYLES.forEach((st) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `badge-option p-1.5 rounded-xl border border-black/10 bg-white text-left transition ${st.id === state.badgeStyleId ? "active" : ""}`;
-        const stage = document.createElement("div");
-        stage.className = "badge-thumb-stage";
-        const c = document.createElement("canvas");
-        c.width = 96;
-        c.height = 48;
-        c.className = "w-full h-full";
-        const ctx = c.getContext("2d");
-        st.draw(ctx, "01", 48, 24, 24);
-        stage.appendChild(c);
+    function extFromMime(mime) {
+      if (mime === 'image/png') return 'png';
+      if (mime === 'image/webp') return 'webp';
+      return 'jpg';
+    }
 
-        const label = document.createElement("div");
-        label.className = "text-[10px] text-[#6E6A65] mt-1 truncate text-center";
-        label.textContent = `${st.id}. ${st.name}`;
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
 
-        btn.appendChild(stage);
-        btn.appendChild(label);
-        btn.addEventListener("click", () => {
-          state.badgeStyleId = st.id;
-          renderBadgeStyleGrid();
-          renderCollage();
+    /**
+     * Minimal CRC32 + Store-mode ZIP builder (zero external dependencies)
+     */
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipBlob(entries) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = new Uint8Array(entry.buffer);
+        const crc = crc32(dataBytes);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034B50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8
+        lv.setUint16(8, 0, true); // STORE
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014B50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      }
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054B50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+    }
+
+    /* ========================================================================
+       20 Built-in Distinct Badge Styles
+       ======================================================================== */
+    const BADGE_STYLES = [
+      { id: 0,  name: '极简圆点', shape: 'circle',  bg: '#18181B', fg: '#FFFFFF', border: '#FFFFFF', radius: 999, tilt: 0 },
+      { id: 1,  name: '蝴蝶结序号', shape: 'bow',     bg: '#F43F5E', fg: '#FFFFFF', border: '#FFE4E6', radius: 999, tilt: 0 },
+      { id: 2,  name: '斜序号',   shape: 'slant',   bg: '#18181B', fg: '#FFFFFF', border: 'transparent', radius: 6, tilt: -14 },
+      { id: 3,  name: '药丸胶囊', shape: 'pill',    bg: '#FFFFFF', fg: '#18181B', border: '#18181B', radius: 999, tilt: 0 },
+      { id: 4,  name: '丝带标签', shape: 'ribbon',  bg: '#111827', fg: '#F9FAFB', border: '#D1D5DB', radius: 4, tilt: 0 },
+      { id: 5,  name: '邮戳印章', shape: 'stamp',   bg: 'rgba(255,255,255,0.92)', fg: '#B91C1C', border: '#B91C1C', radius: 999, tilt: -8, dashed: true },
+      { id: 6,  name: '双环徽章', shape: 'ring',    bg: '#18181B', fg: '#FFFFFF', border: '#FFFFFF', radius: 999, tilt: 0, doubleRing: true },
+      { id: 7,  name: '票根序号', shape: 'ticket',  bg: '#FEF3C7', fg: '#78350F', border: '#D97706', radius: 6, tilt: 0 },
+      { id: 8,  name: '星芒爆发', shape: 'star',    bg: '#18181B', fg: '#FDE047', border: '#FDE047', radius: 999, tilt: 0 },
+      { id: 9,  name: '哥特衬线', shape: 'gothic',  bg: '#09090B', fg: '#FAFAFA', border: '#52525B', radius: 2, tilt: 0, serif: true },
+      { id: 10, name: '细线框',   shape: 'outline', bg: 'rgba(255,255,255,0.85)', fg: '#18181B', border: '#18181B', radius: 8, tilt: 0 },
+      { id: 11, name: '反色暗块', shape: 'invert',  bg: '#FFFFFF', fg: '#000000', border: '#000000', radius: 0, tilt: 0, shadow: true },
+      { id: 12, name: '韩系渐变', shape: 'grad',    bg: '#6366F1', fg: '#FFFFFF', border: '#E0E7FF', radius: 14, tilt: 0, gradTo: '#EC4899' },
+      { id: 13, name: '括号序号', shape: 'bracket', bg: 'rgba(24,24,27,0.8)', fg: '#FFFFFF', border: '#FFFFFF', radius: 4, tilt: 0 },
+      { id: 14, name: '拍立得签', shape: 'polaroid',bg: '#FFFFFF', fg: '#18181B', border: '#E5E7EB', radius: 2, tilt: 5, shadow: true },
+      { id: 15, name: '角标三角', shape: 'corner',  bg: '#18181B', fg: '#FFFFFF', border: 'transparent', radius: 0, tilt: 0 },
+      { id: 16, name: '投影方块', shape: 'shadow',  bg: '#FFFFFF', fg: '#18181B', border: '#18181B', radius: 8, tilt: 0, hardShadow: true },
+      { id: 17, name: '菱形标牌', shape: 'diamond', bg: '#18181B', fg: '#FFFFFF', border: '#FFFFFF', radius: 6, tilt: 45 },
+      { id: 18, name: '毛玻璃签', shape: 'glass',   bg: 'rgba(255,255,255,0.55)', fg: '#18181B', border: '#FFFFFF', radius: 12, tilt: 0 },
+      { id: 19, name: '复古墨绿', shape: 'forest',  bg: '#14532D', fg: '#DCFCE7', border: '#86EFAC', radius: 999, tilt: 0 }
+    ];
+
+    /* ========================================================================
+       Application State
+       ======================================================================== */
+    const state = {
+      activeTab: 'collage',
+      activePanel: 'layout',
+      collage: {
+        items: [], // { id, name, img, url, width, height, size, badgeOverride: null|object }
+        rows: 2,
+        cols: 2,
+        fit: 'cover', // cover | contain | uniform
+        originalSizeMode: false,
+        canvasWidth: 1800,
+        cellRatio: 1.0,
+        cellScale: 1.0,
+        gap: 16,
+        padding: 24,
+        radius: 12,
+        bgColor: '#FFFFFF',
+        badge: {
+          enabled: true,
+          styleId: 0,
+          startNum: 1,
+          position: 'top-left',
+          size: 36,
+          opacity: 1,
+          radius: 999,
+          color: '#FFFFFF',
+          bg: '#18181B',
+          border: '#FFFFFF',
+          customFontFamily: null
+        },
+        view: { scale: 1, panX: 0, panY: 0 },
+        export: {
+          preset: 'high',
+          format: 'image/png',
+          scale: 1,
+          quality: 0.92
+        }
+      },
+      compress: {
+        items: [], // { id, name, origFile, origUrl, width, height, origSize, compBlob, compUrl, compSize, compWidth, compHeight }
+        format: 'image/jpeg',
+        quality: 0.8,
+        scale: 1.0,
+        width: null,
+        lockAspect: true
+      }
+    };
+
+    /* ========================================================================
+       Image Loading Helper with Error & Memory Guard
+       ======================================================================== */
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error(`不支持的文件格式：${file?.name || 'unknown'}`));
+          return;
+        }
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          resolve({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            name: file.name,
+            img,
+            url,
+            width: img.naturalWidth || img.width,
+            height: img.naturalHeight || img.height,
+            size: file.size,
+            badgeOverride: null
+          });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error(`图片加载失败：${file.name}`));
+        };
+        img.src = url;
+      });
+    }
+
+    function recommendGrid(count) {
+      if (count <= 1) return { rows: 1, cols: 1 };
+      if (count === 2) return { rows: 1, cols: 2 };
+      if (count <= 4) return { rows: 2, cols: 2 };
+      if (count <= 6) return { rows: 2, cols: 3 };
+      if (count <= 9) return { rows: 3, cols: 3 };
+      const cols = Math.ceil(Math.sqrt(count));
+      const rows = Math.ceil(count / cols);
+      return { rows, cols };
+    }
+
+    /* ========================================================================
+       Badge Drawing Engine (20 Distinct Styles + Bow + Slant + Custom Font)
+       ======================================================================== */
+    function getEffectiveBadgeConfig(index) {
+      const base = state.collage.badge;
+      const item = state.collage.items[index];
+      const ov = item?.badgeOverride || {};
+      const styleDef = BADGE_STYLES[ov.styleId ?? base.styleId] || BADGE_STYLES[0];
+      return {
+        enabled: base.enabled,
+        number: (Number(base.startNum) || 1) + index,
+        styleDef,
+        position: ov.position ?? base.position,
+        size: ov.size ?? base.size,
+        opacity: ov.opacity ?? base.opacity,
+        radius: ov.radius ?? base.radius,
+        color: ov.color ?? base.color,
+        bg: ov.bg ?? base.bg,
+        border: ov.border ?? base.border,
+        fontFamily: base.customFontFamily || (styleDef.serif ? 'Georgia, "Times New Roman", serif' : '"Inter", -apple-system, sans-serif')
+      };
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function drawBadgeOnCanvas(ctx, cellX, cellY, cellW, cellH, index) {
+      const cfg = getEffectiveBadgeConfig(index);
+      if (!cfg.enabled) return;
+
+      const s = cfg.size;
+      const inset = Math.max(8, s * 0.25);
+      let cx, cy;
+      switch (cfg.position) {
+        case 'top-right':    cx = cellX + cellW - inset - s * 0.5; cy = cellY + inset + s * 0.5; break;
+        case 'bottom-left':  cx = cellX + inset + s * 0.5;         cy = cellY + cellH - inset - s * 0.5; break;
+        case 'bottom-right': cx = cellX + cellW - inset - s * 0.5; cy = cellY + cellH - inset - s * 0.5; break;
+        case 'center':       cx = cellX + cellW * 0.5;               cy = cellY + cellH * 0.5; break;
+        default:             cx = cellX + inset + s * 0.5;         cy = cellY + inset + s * 0.5; break;
+      }
+
+      const label = String(cfg.number);
+      const boxW = Math.max(s, s * (0.65 + label.length * 0.35));
+      const boxH = s;
+      const style = cfg.styleDef;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.05, Math.min(1, cfg.opacity));
+      ctx.translate(cx, cy);
+
+      if (style.shape === 'bow') {
+        // 蝴蝶结序号 (Bow Badge)
+        const r = s * 0.58;
+        ctx.fillStyle = cfg.bg;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-r * 1.4, -r * 1.1, -r * 1.5, r * 1.1, 0, r * 0.15);
+        ctx.bezierCurveTo(r * 1.5, r * 1.1, r * 1.4, -r * 1.1, 0, 0);
+        ctx.fill();
+        ctx.strokeStyle = cfg.border;
+        ctx.lineWidth = Math.max(1.5, s * 0.05);
+        ctx.stroke();
+        // Ribbon tails
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.25, r * 0.2);
+        ctx.lineTo(-r * 0.7, r * 1.05);
+        ctx.lineTo(-r * 0.1, r * 0.75);
+        ctx.lineTo(r * 0.1, r * 1.05);
+        ctx.lineTo(r * 0.55, r * 0.25);
+        ctx.closePath();
+        ctx.fill();
+      } else if (style.shape === 'star') {
+        // 星芒爆发
+        const spikes = 12;
+        const outerR = s * 0.72;
+        const innerR = s * 0.48;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const rad = i % 2 === 0 ? outerR : innerR;
+          const ang = (i * Math.PI) / spikes;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = cfg.bg;
+        ctx.fill();
+        ctx.strokeStyle = cfg.border;
+        ctx.lineWidth = Math.max(1, s * 0.04);
+        ctx.stroke();
+      } else if (style.shape === 'corner') {
+        // 角标三角
+        ctx.translate(-cx, -cy);
+        const tri = s * 1.65;
+        ctx.beginPath();
+        if (cfg.position === 'top-right') {
+          ctx.moveTo(cellX + cellW, cellY);
+          ctx.lineTo(cellX + cellW - tri, cellY);
+          ctx.lineTo(cellX + cellW, cellY + tri);
+        } else if (cfg.position === 'bottom-left') {
+          ctx.moveTo(cellX, cellY + cellH);
+          ctx.lineTo(cellX + tri, cellY + cellH);
+          ctx.lineTo(cellX, cellY + cellH - tri);
+        } else if (cfg.position === 'bottom-right') {
+          ctx.moveTo(cellX + cellW, cellY + cellH);
+          ctx.lineTo(cellX + cellW - tri, cellY + cellH);
+          ctx.lineTo(cellX + cellW, cellY + cellH - tri);
+        } else {
+          ctx.moveTo(cellX, cellY);
+          ctx.lineTo(cellX + tri, cellY);
+          ctx.lineTo(cellX, cellY + tri);
+        }
+        ctx.closePath();
+        ctx.fillStyle = cfg.bg;
+        ctx.fill();
+        ctx.restore();
+
+        // Draw text inside corner triangle
+        ctx.save();
+        ctx.globalAlpha = cfg.opacity;
+        ctx.fillStyle = cfg.color;
+        ctx.font = `700 ${Math.round(s * 0.52)}px ${cfg.fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const tx = (cfg.position === 'top-right' || cfg.position === 'bottom-right') ? cellX + cellW - tri * 0.34 : cellX + tri * 0.34;
+        const ty = (cfg.position === 'bottom-left' || cfg.position === 'bottom-right') ? cellY + cellH - tri * 0.34 : cellY + tri * 0.34;
+        ctx.fillText(label, tx, ty);
+        ctx.restore();
+        return;
+      } else {
+        // Slant / Diamond / Box / Pill / Circle / Ticket
+        const tiltRad = ((style.tilt || 0) * Math.PI) / 180;
+        ctx.rotate(tiltRad);
+
+        if (style.hardShadow) {
+          ctx.fillStyle = cfg.border;
+          drawRoundedRectPath(ctx, -boxW / 2 + 4, -boxH / 2 + 4, boxW, boxH, cfg.radius);
+          ctx.fill();
+        } else if (style.shadow) {
+          ctx.shadowColor = 'rgba(0,0,0,0.22)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 4;
+        }
+
+        if (style.gradTo) {
+          const grad = ctx.createLinearGradient(-boxW / 2, -boxH / 2, boxW / 2, boxH / 2);
+          grad.addColorStop(0, cfg.bg);
+          grad.addColorStop(1, style.gradTo);
+          ctx.fillStyle = grad;
+        } else {
+          ctx.fillStyle = cfg.bg;
+        }
+
+        drawRoundedRectPath(ctx, -boxW / 2, -boxH / 2, boxW, boxH, cfg.radius);
+        ctx.fill();
+
+        if (style.dashed) ctx.setLineDash([4, 3]);
+        if (cfg.border && cfg.border !== 'transparent') {
+          ctx.strokeStyle = cfg.border;
+          ctx.lineWidth = Math.max(1.5, s * 0.05);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        if (style.doubleRing) {
+          ctx.strokeStyle = cfg.border;
+          ctx.lineWidth = Math.max(1, s * 0.03);
+          drawRoundedRectPath(ctx, -boxW / 2 + 4, -boxH / 2 + 4, boxW - 8, boxH - 8, cfg.radius);
+          ctx.stroke();
+        }
+        ctx.shadowColor = 'transparent';
+      }
+
+      // Text
+      ctx.fillStyle = cfg.color;
+      ctx.font = `700 ${Math.round(s * 0.52)}px ${cfg.fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const yOffset = style.shape === 'bow' ? -s * 0.06 : 1;
+      ctx.fillText(label, 0, yOffset);
+      ctx.restore();
+    }
+
+    /* ========================================================================
+       Collage Rendering Engine (WYSIWYG Preview & Export)
+       ======================================================================== */
+    function computeCollageGeometry() {
+      const c = state.collage;
+      const rows = Math.max(1, c.rows);
+      const cols = Math.max(1, c.cols);
+      const gap = c.gap;
+      const pad = c.padding;
+
+      if (c.originalSizeMode && c.items.length > 0) {
+        const colWidths = new Array(cols).fill(120);
+        const rowHeights = new Array(rows).fill(120);
+        c.items.forEach((item, idx) => {
+          const r = Math.floor(idx / cols);
+          const col = idx % cols;
+          if (r < rows && col < cols) {
+            colWidths[col] = Math.max(colWidths[col], Math.round(item.width * c.cellScale));
+            rowHeights[r] = Math.max(rowHeights[r], Math.round(item.height * c.cellScale));
+          }
         });
+        const width = pad * 2 + gap * (cols - 1) + colWidths.reduce((a, b) => a + b, 0);
+        const height = pad * 2 + gap * (rows - 1) + rowHeights.reduce((a, b) => a + b, 0);
+        const cells = [];
+        let y = pad;
+        for (let r = 0; r < rows; r++) {
+          let x = pad;
+          for (let col = 0; col < cols; col++) {
+            cells.push({ x, y, w: colWidths[col], h: rowHeights[r] });
+            x += colWidths[col] + gap;
+          }
+          y += rowHeights[r] + gap;
+        }
+        return { width, height, cells };
+      }
+
+      const totalW = Math.max(300, c.canvasWidth);
+      const cellW = Math.max(40, (totalW - pad * 2 - gap * (cols - 1)) / cols);
+      const cellH = Math.max(40, cellW * c.cellRatio);
+      const totalH = Math.round(pad * 2 + gap * (rows - 1) + cellH * rows);
+
+      const cells = [];
+      for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+          cells.push({
+            x: pad + col * (cellW + gap),
+            y: pad + r * (cellH + gap),
+            w: cellW,
+            h: cellH
+          });
+        }
+      }
+      return { width: Math.round(totalW), height: totalH, cells };
+    }
+
+    function renderCollageToCanvas(targetCanvas, scaleFactor = 1, maxDimGuard = 4096) {
+      const geom = computeCollageGeometry();
+      let scale = scaleFactor;
+      let guarded = false;
+
+      if (geom.width * scale > maxDimGuard || geom.height * scale > maxDimGuard) {
+        scale = Math.min(maxDimGuard / geom.width, maxDimGuard / geom.height);
+        guarded = true;
+      }
+
+      const w = Math.max(1, Math.round(geom.width * scale));
+      const h = Math.max(1, Math.round(geom.height * scale));
+      targetCanvas.width = w;
+      targetCanvas.height = h;
+
+      const ctx = targetCanvas.getContext('2d');
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = state.collage.bgColor;
+      ctx.fillRect(0, 0, geom.width, geom.height);
+
+      // Draw cells
+      const c = state.collage;
+      geom.cells.forEach((cell, idx) => {
+        const item = c.items[idx];
+        ctx.save();
+        if (c.radius > 0) {
+          drawRoundedRectPath(ctx, cell.x, cell.y, cell.w, cell.h, c.radius);
+          ctx.clip();
+        }
+        ctx.fillStyle = '#F2F2F0';
+        ctx.fillRect(cell.x, cell.y, cell.w, cell.h);
+
+        if (item) {
+          const iw = item.width;
+          const ih = item.height;
+          if (c.fit === 'contain') {
+            const ratio = Math.min(cell.w / iw, cell.h / ih);
+            const dw = iw * ratio;
+            const dh = ih * ratio;
+            ctx.drawImage(item.img, cell.x + (cell.w - dw) / 2, cell.y + (cell.h - dh) / 2, dw, dh);
+          } else {
+            // cover & uniform
+            const ratio = Math.max(cell.w / iw, cell.h / ih);
+            const dw = iw * ratio;
+            const dh = ih * ratio;
+            ctx.drawImage(item.img, cell.x + (cell.w - dw) / 2, cell.y + (cell.h - dh) / 2, dw, dh);
+          }
+        }
+        ctx.restore();
+
+        if (item) {
+          drawBadgeOnCanvas(ctx, cell.x, cell.y, cell.w, cell.h, idx);
+        }
+      });
+
+      ctx.restore();
+      return { width: w, height: h, guarded };
+    }
+
+    function updatePreview() {
+      const canvas = $('#previewCanvas');
+      const { width, height, guarded } = renderCollageToCanvas(canvas, 1, 3072);
+      $('#metaDims').textContent = `${width} × ${height} px`;
+      $('#metaCount').textContent = `${state.collage.items.length} 张`;
+      $('#emptyCollageHint').classList.toggle('hidden', state.collage.items.length > 0);
+      $('#memoryWarnBadge').classList.toggle('hidden', !guarded);
+      applyCanvasTransform();
+      updateExportEstimate();
+    }
+
+    function applyCanvasTransform() {
+      const { scale, panX, panY } = state.collage.view;
+      $('#previewCanvas').style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      $('#zoomResetBtn').textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    /* ========================================================================
+       Queue UI & Touch/Drag Reordering
+       ======================================================================== */
+    let draggedIndex = null;
+
+    function renderQueue() {
+      const container = $('#imageQueue');
+      const items = state.collage.items;
+      $('#queueCountText').textContent = `${items.length} 张`;
+
+      // Sync badge target select
+      const sel = $('#badgeTargetSelect');
+      const prevVal = sel.value;
+      sel.innerHTML = '<option value="all">批量统一修改 (全部序号)</option>';
+      items.forEach((it, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `仅修改第 ${idx + 1} 张 (${it.name.slice(0, 10)})`;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+
+      if (!items.length) {
+        container.innerHTML = '<div class="text-xs text-[#9E9EA4] py-4 w-full text-center">暂无图片，点击右上角「添加图片」批量导入</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      items.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.draggable = true;
+        card.className = 'relative shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-[#EAEAEA] bg-[#F8F8F8] group cursor-grab active:cursor-grabbing';
+        card.innerHTML = `
+          <img src="${item.url}" alt="${item.name}" class="w-full h-full object-cover pointer-events-none" />
+          <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] tabular-nums">${(Number(state.collage.badge.startNum) || 1) + idx}</span>
+          <div class="absolute inset-x-0 bottom-0 bg-black/60 flex items-center justify-between px-1 py-0.5 text-[10px] text-white">
+            <button data-act="left" class="hover:text-amber-300 px-0.5">←</button>
+            <button data-act="replace" class="hover:text-sky-300 px-0.5">换</button>
+            <button data-act="del" class="hover:text-rose-300 px-0.5">✕</button>
+            <button data-act="right" class="hover:text-amber-300 px-0.5">→</button>
+          </div>
+        `;
+
+        // Drag reorder (desktop)
+        card.addEventListener('dragstart', () => { draggedIndex = idx; });
+        card.addEventListener('dragover', (e) => e.preventDefault());
+        card.addEventListener('drop', () => {
+          if (draggedIndex !== null && draggedIndex !== idx) {
+            const [moved] = state.collage.items.splice(draggedIndex, 1);
+            state.collage.items.splice(idx, 0, moved);
+            draggedIndex = null;
+            renderQueue();
+            updatePreview();
+          }
+        });
+
+        // Buttons
+        card.querySelector('[data-act="left"]').onclick = () => {
+          if (idx > 0) {
+            [state.collage.items[idx - 1], state.collage.items[idx]] = [state.collage.items[idx], state.collage.items[idx - 1]];
+            renderQueue(); updatePreview();
+          }
+        };
+        card.querySelector('[data-act="right"]').onclick = () => {
+          if (idx < items.length - 1) {
+            [state.collage.items[idx + 1], state.collage.items[idx]] = [state.collage.items[idx], state.collage.items[idx + 1]];
+            renderQueue(); updatePreview();
+          }
+        };
+        card.querySelector('[data-act="del"]').onclick = () => {
+          URL.revokeObjectURL(item.url);
+          state.collage.items.splice(idx, 1);
+          renderQueue(); updatePreview();
+        };
+        card.querySelector('[data-act="replace"]').onclick = () => {
+          const inp = document.createElement('input');
+          inp.type = 'file';
+          inp.accept = 'image/*';
+          inp.onchange = async () => {
+            if (!inp.files?.[0]) return;
+            try {
+              const newItem = await loadImageFromFile(inp.files[0]);
+              URL.revokeObjectURL(item.url);
+              state.collage.items[idx] = newItem;
+              renderQueue(); updatePreview();
+              showToast('已替换图片');
+            } catch (e) { showToast(e.message); }
+          };
+          inp.click();
+        };
+
+        container.appendChild(card);
+      });
+    }
+
+    /* ========================================================================
+       20 Badge Style Grid Renderer
+       ======================================================================== */
+    function renderBadgeStyleGrid() {
+      const grid = $('#badgeStyleGrid');
+      grid.innerHTML = '';
+      const activeId = getEffectiveBadgeConfig(Number($('#badgeTargetSelect').value) || 0).styleDef.id;
+      $('#activeStyleName').textContent = `${String(activeId + 1).padStart(2, '0')} · ${BADGE_STYLES[activeId].name}`;
+
+      BADGE_STYLES.forEach((st) => {
+        const btn = document.createElement('button');
+        const isActive = st.id === activeId;
+        btn.className = `h-11 rounded-xl border flex flex-col items-center justify-center text-[10px] transition ${
+          isActive ? 'border-[#18181B] ring-1 ring-[#18181B] bg-[#F8F8F8]' : 'border-[#EAEAEA] bg-white hover:bg-[#FAFAFA]'
+        }`;
+        btn.title = st.name;
+        btn.innerHTML = `
+          <span class="px-1.5 py-0.5 font-bold leading-none" style="
+            background:${st.gradTo ? `linear-gradient(135deg,${st.bg},${st.gradTo})` : st.bg};
+            color:${st.fg};
+            border:1px solid ${st.border === 'transparent' ? 'transparent' : st.border};
+            border-radius:${Math.min(st.radius, 12)}px;
+            transform:rotate(${Math.min(Math.max(st.tilt, -15), 15)}deg);
+          ">${st.id + 1}</span>
+        `;
+        btn.onclick = () => {
+          const target = $('#badgeTargetSelect').value;
+          if (target === 'all') {
+            state.collage.badge.styleId = st.id;
+            state.collage.badge.bg = st.bg.startsWith('rgba') ? '#18181B' : st.bg;
+            state.collage.badge.color = st.fg;
+            state.collage.badge.border = st.border === 'transparent' ? '#FFFFFF' : st.border;
+            state.collage.badge.radius = st.radius;
+            syncBadgeInputsFromState();
+          } else {
+            const idx = Number(target);
+            const cur = state.collage.items[idx]?.badgeOverride || {};
+            state.collage.items[idx].badgeOverride = { ...cur, styleId: st.id };
+          }
+          renderBadgeStyleGrid();
+          updatePreview();
+        };
         grid.appendChild(btn);
       });
     }
 
-    // 加载文件为图片对象
-    function loadImageFiles(files) {
-      const valid = Array.from(files).filter((f) => f.type.startsWith("image/"));
-      if (!valid.length) return;
-      let loaded = 0;
-      valid.forEach((file) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          state.photos.push({
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            name: file.name,
-            img,
-            width: img.naturalWidth || img.width,
-            height: img.naturalHeight || img.height,
-            url
-          });
-          loaded++;
-          if (loaded === valid.length) {
-            renderPhotoList();
-            renderCollage();
-            showToast(`已导入 ${loaded} 张图片`);
-          }
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          showToast(`无法读取图片：${file.name}`);
-        };
-        img.src = url;
+    function syncBadgeInputsFromState() {
+      const b = state.collage.badge;
+      $('#badgeStartInput').value = b.startNum;
+      $('#badgePosSelect').value = b.position;
+      $('#badgeSizeSlider').value = b.size;
+      $('#badgeSizeVal').textContent = `${b.size} px`;
+      $('#badgeOpacitySlider').value = Math.round(b.opacity * 100);
+      $('#badgeOpacityVal').textContent = `${Math.round(b.opacity * 100)}%`;
+      $('#badgeRadiusSlider').value = b.radius;
+      $('#badgeRadiusVal').textContent = `${b.radius} px`;
+      $('#badgeColorInput').value = b.color;
+      $('#badgeBgInput').value = b.bg.startsWith('#') ? b.bg : '#18181B';
+      $('#badgeBorderInput').value = b.border.startsWith('#') ? b.border : '#FFFFFF';
+    }
+
+    /* ========================================================================
+       Export & iOS Safari / Web Share API Save
+       ======================================================================== */
+    function generateExportBlob() {
+      return new Promise((resolve, reject) => {
+        try {
+          const exp = state.collage.export;
+          const off = document.createElement('canvas');
+          renderCollageToCanvas(off, exp.scale, 6144);
+          const quality = exp.format === 'image/png' ? undefined : exp.quality;
+          off.toBlob((blob) => {
+            if (!blob) reject(new Error('图片编码失败'));
+            else resolve(blob);
+          }, exp.format, quality);
+        } catch (err) {
+          reject(err);
+        }
       });
     }
 
-    // 生成奶油风示例图（纯离线 Canvas）
-    function generateDemoPhotos(count = 4) {
-      const palettes = [
-        ["#EFE8DC", "#C8B8A6", "SEOUL"],
-        ["#E3E8E2", "#8D9B87", "CREAM"],
-        ["#F2E5DF", "#B98B73", "FILM"],
-        ["#E7E5E2", "#5A5550", "MONO"]
-      ];
-      state.photos = [];
-      for (let i = 0; i < count; i++) {
-        const [bg, accent, word] = palettes[i % palettes.length];
-        const c = document.createElement("canvas");
-        c.width = i % 2 === 0 ? 1000 : 840;
-        c.height = i % 2 === 0 ? 1200 : 1050;
-        const ctx = c.getContext("2d");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.fillStyle = accent;
-        ctx.beginPath();
-        ctx.arc(c.width * 0.5, c.height * 0.44, Math.min(c.width, c.height) * 0.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "600 44px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`${word} 0${i + 1}`, c.width * 0.5, c.height * 0.78);
-
-        const img = new Image();
-        img.src = c.toDataURL("image/jpeg", 0.92);
-        state.photos.push({
-          id: `demo_${i}_${Date.now()}`,
-          name: `demo_${i + 1}.jpg`,
-          img,
-          width: c.width,
-          height: c.height,
-          url: img.src
-        });
-      }
-      renderPhotoList();
-      renderCollage();
-      showToast("已生成 4 张韩系奶油示例图");
+    function updateExportEstimate() {
+      const geom = computeCollageGeometry();
+      const s = Number($('#exportScale').value) || 1;
+      const w = Math.round(geom.width * s);
+      const h = Math.round(geom.height * s);
+      const fmt = $('#exportFormat').value;
+      const q = (Number($('#exportQuality').value) || 92) / 100;
+      const bpp = fmt === 'image/png' ? 1.8 : (0.15 + q * 0.75);
+      const est = Math.round(w * h * bpp);
+      $('#exportEstimate').textContent = `${w}×${h} · ~${formatBytes(est)}`;
     }
 
-    function renderPhotoList() {
-      const list = $("photoList");
-      $("photoCountLabel").textContent = `${state.photos.length} 张`;
-      list.innerHTML = "";
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
 
-      state.photos.forEach((p, idx) => {
-        const card = document.createElement("div");
-        card.className = "relative group rounded-xl overflow-hidden border border-black/10 bg-[#FAF9F7] aspect-square";
-        const img = document.createElement("img");
-        img.src = p.url;
-        img.alt = p.name;
-        img.className = "w-full h-full object-cover cursor-pointer";
-        img.title = "点击替换该图片";
-        img.addEventListener("click", () => {
-          state.replaceTargetId = p.id;
-          $("replaceInput").click();
-        });
+    async function saveViaShareOrDownload(blob, filename) {
+      const file = new File([blob], filename, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: filename });
+          showToast('已打开系统分享 / 保存菜单');
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+      }
+      if (isIOSDevice()) {
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        showToast('已在新窗口打开，可长按图片保存到照片');
+        return;
+      }
+      triggerBlobDownload(blob, filename);
+      showToast('已开始下载文件');
+    }
 
-        const bar = document.createElement("div");
-        bar.className = "absolute inset-x-0 bottom-0 bg-black/55 text-white flex items-center justify-between px-1 py-0.5 text-[10px]";
-        bar.innerHTML = `
-          <span class="px-1 font-medium">#${idx + 1}</span>
-          <div class="flex items-center gap-0.5">
-            <button type="button" data-act="up" class="px-1 hover:text-[#E6DDD2]">↑</button>
-            <button type="button" data-act="down" class="px-1 hover:text-[#E6DDD2]">↓</button>
-            <button type="button" data-act="del" class="px-1 hover:text-rose-300">×</button>
+    /* ========================================================================
+       Compression Workbench Logic
+       ======================================================================== */
+    async function compressSingleItem(item) {
+      const c = state.compress;
+      let targetW = item.width;
+      let targetH = item.height;
+
+      if (c.width && c.width > 0) {
+        const ratio = c.width / item.width;
+        targetW = Math.round(c.width);
+        targetH = c.lockAspect ? Math.round(item.height * ratio) : item.height;
+      } else {
+        targetW = Math.max(1, Math.round(item.width * c.scale));
+        targetH = Math.max(1, Math.round(item.height * c.scale));
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (c.format === 'image/jpeg') {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, targetW, targetH);
+      }
+      ctx.drawImage(item.img, 0, 0, targetW, targetH);
+
+      const q = c.format === 'image/png' ? undefined : c.quality;
+      const blob = await new Promise((res, rej) => {
+        canvas.toBlob((b) => b ? res(b) : rej(new Error('压缩失败')), c.format, q);
+      });
+
+      if (item.compUrl) URL.revokeObjectURL(item.compUrl);
+      item.compBlob = blob;
+      item.compUrl = URL.createObjectURL(blob);
+      item.compSize = blob.size;
+      item.compWidth = targetW;
+      item.compHeight = targetH;
+    }
+
+    function renderCompressList() {
+      const list = $('#compressList');
+      const items = state.compress.items;
+
+      let origTotal = 0, newTotal = 0;
+      items.forEach(it => {
+        origTotal += it.origSize;
+        newTotal += (it.compSize ?? it.origSize);
+      });
+      const saved = Math.max(0, origTotal - newTotal);
+      const ratio = origTotal > 0 ? ((saved / origTotal) * 100).toFixed(1) : '0.0';
+      $('#compOrigTotal').textContent = formatBytes(origTotal);
+      $('#compNewTotal').textContent = formatBytes(newTotal);
+      $('#compSavedTotal').textContent = formatBytes(saved);
+      $('#compRatioTotal').textContent = `${ratio}%`;
+
+      if (!items.length) {
+        list.innerHTML = '<div class="col-span-full text-center py-10 text-xs text-[#9E9EA4]">尚未导入图片，支持批量添加 PNG / JPG / WebP</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      items.forEach((it, idx) => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center gap-3 p-3 rounded-xl border border-[#EAEAEA] bg-[#FAFAFA]';
+        const compText = it.compSize != null ? formatBytes(it.compSize) : '待压缩';
+        const ext = extFromMime(state.compress.format);
+        const baseName = it.name.replace(/\.[^.]+$/, '');
+        card.innerHTML = `
+          <img src="${it.compUrl || it.origUrl}" class="w-16 h-16 rounded-lg object-cover border border-[#EAEAEA] shrink-0" />
+          <div class="flex-1 min-w-0 text-xs">
+            <div class="font-medium truncate">${it.name}</div>
+            <div class="text-[#6E6E73] tabular-nums mt-0.5">
+              ${formatBytes(it.origSize)} → <span class="text-[#18181B] font-medium">${compText}</span>
+            </div>
+            <div class="text-[11px] text-[#9E9EA4] tabular-nums">${it.compWidth || it.width}×${it.compHeight || it.height}</div>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button data-save class="px-2.5 py-1 rounded-lg bg-[#18181B] text-white text-[11px]">保存</button>
+            <button data-rem class="px-2.5 py-1 rounded-lg border border-[#EAEAEA] bg-white text-[11px] text-[#6E6E73]">移除</button>
           </div>
         `;
-        bar.querySelector('[data-act="up"]').addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (idx > 0) {
-            [state.photos[idx - 1], state.photos[idx]] = [state.photos[idx], state.photos[idx - 1]];
-            renderPhotoList();
-            renderCollage();
-          }
-        });
-        bar.querySelector('[data-act="down"]').addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (idx < state.photos.length - 1) {
-            [state.photos[idx + 1], state.photos[idx]] = [state.photos[idx], state.photos[idx + 1]];
-            renderPhotoList();
-            renderCollage();
-          }
-        });
-        bar.querySelector('[data-act="del"]').addEventListener("click", (e) => {
-          e.stopPropagation();
-          state.photos.splice(idx, 1);
-          renderPhotoList();
-          renderCollage();
-        });
-
-        card.appendChild(img);
-        card.appendChild(bar);
+        card.querySelector('[data-save]').onclick = async () => {
+          try {
+            if (!it.compBlob) await compressSingleItem(it);
+            await saveViaShareOrDownload(it.compBlob, `${baseName}_compressed.${ext}`);
+            renderCompressList();
+          } catch (e) { showToast(e.message); }
+        };
+        card.querySelector('[data-rem]').onclick = () => {
+          URL.revokeObjectURL(it.origUrl);
+          if (it.compUrl) URL.revokeObjectURL(it.compUrl);
+          state.compress.items.splice(idx, 1);
+          renderCompressList();
+        };
         list.appendChild(card);
       });
     }
 
-    function computeBadgeCoords(rect, pos, size) {
-      const m = Math.max(14, size * 0.65);
-      switch (pos) {
-        case "top-right": return { x: rect.x + rect.w - m, y: rect.y + m };
-        case "bottom-left": return { x: rect.x + m, y: rect.y + rect.h - m };
-        case "bottom-right": return { x: rect.x + rect.w - m, y: rect.y + rect.h - m };
-        case "center": return { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
-        case "top-left":
-        default: return { x: rect.x + m, y: rect.y + m };
-      }
-    }
-
-    function drawImageFitted(ctx, img, rect, fitMode, radius) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(rect.x, rect.y, rect.w, rect.h, radius);
-      ctx.clip();
-
-      const iw = img.width || 1;
-      const ih = img.height || 1;
-      const ir = iw / ih;
-      const rr = rect.w / rect.h;
-
-      let dw, dh, dx, dy;
-      if (fitMode === "contain") {
-        if (ir > rr) {
-          dw = rect.w;
-          dh = rect.w / ir;
-          dx = rect.x;
-          dy = rect.y + (rect.h - dh) / 2;
-        } else {
-          dh = rect.h;
-          dw = rect.h * ir;
-          dx = rect.x + (rect.w - dw) / 2;
-          dy = rect.y;
-        }
-      } else {
-        if (ir > rr) {
-          dh = rect.h;
-          dw = rect.h * ir;
-          dx = rect.x + (rect.w - dw) / 2;
-          dy = rect.y;
-        } else {
-          dw = rect.w;
-          dh = rect.w / ir;
-          dx = rect.x;
-          dy = rect.y + (rect.h - dh) / 2;
-        }
-      }
-      ctx.drawImage(img, dx, dy, dw, dh);
-      ctx.restore();
-    }
-
-    // 核心拼图渲染函数
-    function renderCollage() {
-      const canvas = $("collageCanvas");
-      const ctx = canvas.getContext("2d");
-
-      const totalW = state.outputWidth;
-      const pad = state.padding;
-      const gap = state.gap;
-      const rows = state.rows;
-      const cols = state.cols;
-      const slots = [];
-
-      if (state.mode === "grid") {
-        const cellW = (totalW - pad * 2 - gap * (cols - 1)) / cols;
-        const cellH = cellW / state.cellAspect;
-        const totalH = Math.round(pad * 2 + cellH * rows + gap * (rows - 1));
-        canvas.width = totalW;
-        canvas.height = Math.max(240, totalH);
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const idx = r * cols + c;
-            slots.push({
-              index: idx,
-              photo: state.photos[idx] || null,
-              rect: {
-                x: pad + c * (cellW + gap),
-                y: pad + r * (cellH + gap),
-                w: cellW,
-                h: cellH
-              }
-            });
-          }
-        }
-        $("layoutSummary").textContent = `网格 ${rows}×${cols}`;
-      } else {
-        // 按图片原有大小拼（流式 / 单行 / 单列）
-        const photos = state.photos.length ? state.photos : [];
-        const activeCols = state.origFlow === "col" ? 1 : (state.origFlow === "row" ? Math.max(1, photos.length) : cols);
-        const usableW = Math.max(200, totalW - pad * 2 - gap * (activeCols - 1));
-        const baseCellW = usableW / activeCols;
-
-        const items = photos.map((p, idx) => {
-          const aspect = (p.height || 1) / (p.width || 1);
-          const w = baseCellW;
-          const h = w * aspect;
-          return { index: idx, photo: p, w, h };
-        });
-
-        let curX = pad;
-        let curY = pad;
-        let rowMaxH = 0;
-        let colCount = 0;
-
-        items.forEach((it) => {
-          if (state.origFlow === "grid" && colCount >= activeCols) {
-            curX = pad;
-            curY += rowMaxH + gap;
-            rowMaxH = 0;
-            colCount = 0;
-          }
-          slots.push({
-            index: it.index,
-            photo: it.photo,
-            rect: { x: curX, y: curY, w: it.w, h: it.h }
-          });
-          rowMaxH = Math.max(rowMaxH, it.h);
-          if (state.origFlow === "col") {
-            curY += it.h + gap;
-          } else {
-            curX += it.w + gap;
-            colCount++;
-          }
-        });
-
-        const totalH = slots.length
-          ? Math.round(Math.max(...slots.map((s) => s.rect.y + s.rect.h)) + pad)
-          : 540;
-        canvas.width = totalW;
-        canvas.height = Math.max(260, totalH);
-        $("layoutSummary").textContent = `原图比例 (${state.origFlow})`;
-      }
-
-      // 绘制背景
-      ctx.fillStyle = state.bgColor;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const styleObj = BADGE_STYLES.find((s) => s.id === state.badgeStyleId) || BADGE_STYLES[0];
-
-      if (!slots.length) {
-        ctx.fillStyle = "#8C867E";
-        ctx.font = "500 28px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("请先导入图片或点击“生成奶油示例图”", canvas.width / 2, canvas.height / 2);
-      } else {
-        slots.forEach((slot) => {
-          const { rect, photo, index } = slot;
-          if (photo) {
-            drawImageFitted(ctx, photo.img, rect, state.fitMode, state.radius);
-          } else {
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundRect(rect.x, rect.y, rect.w, rect.h, state.radius);
-            ctx.fillStyle = "#F1EFEA";
-            ctx.fill();
-            ctx.strokeStyle = "rgba(34,32,30,0.12)";
-            ctx.setLineDash([8, 8]);
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          if (state.badgeEnabled && (photo || state.mode === "grid")) {
-            const num = state.badgeStart + index;
-            const label = String(num).padStart(2, "0");
-            const baseSize = Math.max(26, Math.min(rect.w, rect.h) * 0.14) * state.badgeScale;
-            const coords = computeBadgeCoords(rect, state.badgePos, baseSize);
-            styleObj.draw(ctx, label, coords.x, coords.y, baseSize);
-          }
-        });
-      }
-
-      canvas.style.transform = `scale(${state.previewZoom})`;
-      canvas.style.transformOrigin = "top center";
-      $("canvasMeta").textContent = `${canvas.width} × ${canvas.height} px · ${state.mode === "grid" ? "统一网格" : "按原图大小"}`;
-    }
-
-    // 可靠导出函数（Blob 下载 + 备用预览模态框）
-    function exportCanvasReliable(canvas, mime, quality, filename, onBlobReady) {
-      try {
-        canvas.toBlob((blob) => {
-          if (!blob) {
-            const dataUrl = canvas.toDataURL(mime, quality);
-            openSaveModal(dataUrl, filename, `${canvas.width} × ${canvas.height} px`);
-            return;
-          }
-          if (onBlobReady) onBlobReady(blob);
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-
-          // 同时更新备用模态框，确保任何环境都能保存
-          openSaveModal(url, filename, `${formatBytes(blob.size)} · ${canvas.width} × ${canvas.height} px`, false);
-          showToast(`已触发下载：${filename}`);
-        }, mime, quality);
-      } catch (err) {
-        console.error(err);
-        const dataUrl = canvas.toDataURL("image/png");
-        openSaveModal(dataUrl, "collage.png", "备用导出模式");
-      }
-    }
-
-    function openSaveModal(src, filename, info, autoShow = true) {
-      $("modalImage").src = src;
-      $("modalDownloadLink").href = src;
-      $("modalDownloadLink").download = filename;
-      $("modalInfo").textContent = info;
-      if (autoShow) {
-        $("saveModal").classList.remove("hidden");
-        $("saveModal").classList.add("flex");
-      }
-    }
-
-    // 压缩工作台逻辑
-    async function runCompression() {
-      if (!state.compressSource) {
-        $("compEmptyHint").classList.remove("hidden");
-        $("compPreviewImg").classList.add("hidden");
-        return;
-      }
-      const src = state.compressSource;
-      const format = $("compFormat").value;
-      const targetKB = Number($("compTargetKB").value) || 0;
-      const maxEdge = Number($("compMaxEdge").value) || 0;
-      let quality = Number($("compQuality").value);
-
-      const img = new Image();
-      img.src = src.url;
-      await new Promise((res) => { img.onload = res; });
-
-      let tw = img.naturalWidth || img.width;
-      let th = img.naturalHeight || img.height;
-      if (maxEdge > 0 && Math.max(tw, th) > maxEdge) {
-        if (tw >= th) {
-          th = Math.round((th * maxEdge) / tw);
-          tw = maxEdge;
-        } else {
-          tw = Math.round((tw * maxEdge) / th);
-          th = maxEdge;
-        }
-      }
-
-      const c = document.createElement("canvas");
-      c.width = tw;
-      c.height = th;
-      const ctx = c.getContext("2d");
-      if (format === "image/jpeg") {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, tw, th);
-      }
-      ctx.drawImage(img, 0, 0, tw, th);
-
-      const toBlobAsync = (q) => new Promise((resolve) => c.toBlob(resolve, format, q));
-
-      let blob = await toBlobAsync(quality);
-      if (targetKB > 0 && format !== "image/png") {
-        const targetBytes = targetKB * 1024;
-        let lo = 0.1, hi = 0.96, best = blob;
-        for (let i = 0; i < 6; i++) {
-          const mid = (lo + hi) / 2;
-          const b = await toBlobAsync(mid);
-          if (!b) break;
-          best = b;
-          if (b.size > targetBytes) hi = mid;
-          else lo = mid;
-        }
-        blob = best;
-      }
-
-      if (state.compressResult?.url) URL.revokeObjectURL(state.compressResult.url);
-      const url = URL.createObjectURL(blob);
-      state.compressResult = { blob, url, width: tw, height: th };
-
-      $("compPreviewImg").src = url;
-      $("compPreviewImg").classList.remove("hidden");
-      $("compEmptyHint").classList.add("hidden");
-
-      const origSize = src.blob ? src.blob.size : 0;
-      $("compOrigSize").textContent = origSize ? formatBytes(origSize) : "-";
-      $("compNewSize").textContent = formatBytes(blob.size);
-      if (origSize > 0) {
-        const ratio = ((1 - blob.size / origSize) * 100).toFixed(1);
-        $("compRatio").textContent = `${ratio}%`;
-      } else {
-        $("compRatio").textContent = "-";
-      }
-      $("compDims").textContent = `${tw} × ${th} px`;
-    }
-
-    function switchTab(tab) {
-      const isComp = tab === "compress";
-      $("viewCollage").classList.toggle("hidden", isComp);
-      $("viewCompress").classList.toggle("hidden", !isComp);
-      $("tabCollage").className = isComp
-        ? "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#6E6A65] hover:text-[#22201E] transition"
-        : "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white text-[#22201E] shadow-sm transition";
-      $("tabCompress").className = isComp
-        ? "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white text-[#22201E] shadow-sm transition flex items-center gap-1.5"
-        : "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#6E6A65] hover:text-[#22201E] transition flex items-center gap-1.5";
-    }
-
-    // 事件绑定
+    /* ========================================================================
+       Event Bindings
+       ======================================================================== */
     function bindEvents() {
-      $("tabCollage").addEventListener("click", () => switchTab("collage"));
-      $("tabCompress").addEventListener("click", () => switchTab("compress"));
-      $("btnBackToCollage").addEventListener("click", () => switchTab("collage"));
+      // Top Tabs
+      $('#tabCollage').onclick = () => {
+        state.activeTab = 'collage';
+        $('#tabCollage').className = 'px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-[#18181B] text-white shadow-sm';
+        $('#tabCompress').className = 'px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-[#6E6E73] hover:text-[#18181B]';
+        $('#viewCollage').classList.remove('hidden');
+        $('#viewCompress').classList.add('hidden');
+        $('#openExportBtn').classList.remove('hidden');
+      };
+      $('#tabCompress').onclick = () => {
+        state.activeTab = 'compress';
+        $('#tabCompress').className = 'px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-[#18181B] text-white shadow-sm';
+        $('#tabCollage').className = 'px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-[#6E6E73] hover:text-[#18181B]';
+        $('#viewCompress').classList.remove('hidden');
+        $('#viewCollage').classList.add('hidden');
+        $('#openExportBtn').classList.add('hidden');
+      };
 
-      $("dropZone").addEventListener("click", () => $("fileInput").click());
-      $("fileInput").addEventListener("change", (e) => loadImageFiles(e.target.files));
-      $("replaceInput").addEventListener("change", (e) => {
-        const f = e.target.files?.[0];
-        if (!f || !state.replaceTargetId) return;
-        const idx = state.photos.findIndex((p) => p.id === state.replaceTargetId);
-        if (idx === -1) return;
-        const url = URL.createObjectURL(f);
-        const img = new Image();
-        img.onload = () => {
-          state.photos[idx] = { ...state.photos[idx], name: f.name, img, width: img.naturalWidth, height: img.naturalHeight, url };
-          renderPhotoList();
-          renderCollage();
-          showToast("已替换图片");
+      // Settings Panels
+      $$('.panel-tab').forEach(btn => {
+        btn.onclick = () => {
+          const p = btn.dataset.panel;
+          $$('.panel-tab').forEach(b => b.className = 'panel-tab flex-1 py-2 rounded-xl text-xs font-medium text-[#6E6E73] hover:text-[#18181B] transition');
+          btn.className = 'panel-tab flex-1 py-2 rounded-xl text-xs font-medium bg-[#18181B] text-white transition';
+          $$('.settings-panel').forEach(el => el.classList.add('hidden'));
+          $(`#panel-${p}`).classList.remove('hidden');
         };
-        img.src = url;
-        e.target.value = "";
       });
 
-      ["dragenter", "dragover"].forEach((ev) => {
-        $("dropZone").addEventListener(ev, (e) => {
-          e.preventDefault();
-          $("dropZone").classList.add("border-[#22201E]");
-        });
-      });
-      ["dragleave", "drop"].forEach((ev) => {
-        $("dropZone").addEventListener(ev, (e) => {
-          e.preventDefault();
-          $("dropZone").classList.remove("border-[#22201E]");
-        });
-      });
-      $("dropZone").addEventListener("drop", (e) => loadImageFiles(e.dataTransfer.files));
-
-      window.addEventListener("paste", (e) => {
-        const items = e.clipboardData?.items;
-        if (!items) return;
-        const files = [];
-        for (const it of items) {
-          if (it.type.startsWith("image/")) files.push(it.getAsFile());
+      // Collage Upload
+      $('#collageFileInput').onchange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (!files.length) return;
+        const wasEmpty = state.collage.items.length === 0;
+        for (const f of files) {
+          try {
+            const item = await loadImageFromFile(f);
+            state.collage.items.push(item);
+          } catch (err) { showToast(err.message); }
         }
-        if (files.length) loadImageFiles(files);
-      });
-
-      $("btnDemoPhotos").addEventListener("click", () => generateDemoPhotos(4));
-      $("btnClearPhotos").addEventListener("click", () => {
-        state.photos = [];
-        renderPhotoList();
-        renderCollage();
-      });
-
-      $("modeGridBtn").addEventListener("click", () => {
-        state.mode = "grid";
-        $("modeGridBtn").className = "py-2 rounded-lg text-xs font-medium bg-white text-[#22201E] shadow-sm transition";
-        $("modeOriginalBtn").className = "py-2 rounded-lg text-xs font-medium text-[#6E6A65] hover:text-[#22201E] transition";
-        $("gridOptions").classList.remove("hidden");
-        $("originalOptions").classList.add("hidden");
-        renderCollage();
-      });
-
-      $("modeOriginalBtn").addEventListener("click", () => {
-        state.mode = "original";
-        $("modeOriginalBtn").className = "py-2 rounded-lg text-xs font-medium bg-white text-[#22201E] shadow-sm transition";
-        $("modeGridBtn").className = "py-2 rounded-lg text-xs font-medium text-[#6E6A65] hover:text-[#22201E] transition";
-        $("gridOptions").classList.add("hidden");
-        $("originalOptions").classList.remove("hidden");
-        renderCollage();
-      });
-
-      document.querySelectorAll(".preset-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          const [r, c] = b.dataset.preset.split(",").map(Number);
-          state.rows = r;
-          state.cols = c;
-          $("rowsInput").value = r;
-          $("colsInput").value = c;
-          $("rowsVal").textContent = r;
-          $("colsVal").textContent = c;
-          renderCollage();
-        });
-      });
-
-      const bindRange = (id, valId, key, suffix = "") => {
-        $(id).addEventListener("input", (e) => {
-          const v = Number(e.target.value);
-          state[key] = v;
-          if (valId) $(valId).textContent = `${v}${suffix}`;
-          renderCollage();
-        });
+        if (wasEmpty && state.collage.items.length > 0) {
+          const rec = recommendGrid(state.collage.items.length);
+          state.collage.rows = rec.rows;
+          state.collage.cols = rec.cols;
+          $('#rowsInput').value = rec.rows;
+          $('#colsInput').value = rec.cols;
+        }
+        renderQueue();
+        updatePreview();
       };
-      bindRange("rowsInput", "rowsVal", "rows");
-      bindRange("colsInput", "colsVal", "cols");
-      bindRange("gapInput", "gapVal", "gap", "px");
-      bindRange("padInput", "padVal", "padding", "px");
-      bindRange("radiusInput", "radiusVal", "radius", "px");
-      bindRange("widthInput", "widthVal", "outputWidth", "px");
 
-      $("cellAspect").addEventListener("change", (e) => { state.cellAspect = Number(e.target.value); renderCollage(); });
-      $("fitMode").addEventListener("change", (e) => { state.fitMode = e.target.value; renderCollage(); });
-      $("origFlow").addEventListener("change", (e) => { state.origFlow = e.target.value; renderCollage(); });
-      $("origAlign").addEventListener("change", (e) => { state.origAlign = e.target.value; renderCollage(); });
-
-      document.querySelectorAll(".bg-swatch").forEach((s) => {
-        s.addEventListener("click", () => {
-          state.bgColor = s.dataset.bg;
-          $("bgColorInput").value = s.dataset.bg;
-          renderCollage();
-        });
-      });
-      $("bgColorInput").addEventListener("input", (e) => { state.bgColor = e.target.value; renderCollage(); });
-
-      $("badgeEnabled").addEventListener("change", (e) => {
-        state.badgeEnabled = e.target.checked;
-        $("badgeControls").classList.toggle("opacity-40", !state.badgeEnabled);
-        renderCollage();
-      });
-      $("badgePos").addEventListener("change", (e) => { state.badgePos = e.target.value; renderCollage(); });
-      $("badgeStart").addEventListener("input", (e) => { state.badgeStart = Number(e.target.value) || 0; renderCollage(); });
-      $("badgeScale").addEventListener("input", (e) => {
-        state.badgeScale = Number(e.target.value);
-        $("badgeScaleVal").textContent = `${state.badgeScale.toFixed(2)}x`;
-        renderCollage();
-      });
-
-      $("exportFormat").addEventListener("change", (e) => { state.exportFormat = e.target.value; });
-      $("exportQuality").addEventListener("input", (e) => {
-        state.exportQuality = Number(e.target.value);
-        $("exportQualityVal").textContent = `${Math.round(state.exportQuality * 100)}%`;
-      });
-
-      $("previewZoom").addEventListener("input", (e) => {
-        state.previewZoom = Number(e.target.value);
-        $("previewZoomVal").textContent = `${Math.round(state.previewZoom * 100)}%`;
-        renderCollage();
-      });
-
-      const triggerExport = () => {
-        const ext = state.exportFormat === "image/jpeg" ? "jpg" : (state.exportFormat === "image/webp" ? "webp" : "png");
-        exportCanvasReliable($("collageCanvas"), state.exportFormat, state.exportQuality, `k-collage_${Date.now()}.${ext}`);
+      $('#smartGridBtn').onclick = () => {
+        const rec = recommendGrid(state.collage.items.length);
+        state.collage.rows = rec.rows;
+        state.collage.cols = rec.cols;
+        $('#rowsInput').value = rec.rows;
+        $('#colsInput').value = rec.cols;
+        updatePreview();
+        showToast(`已推荐 ${rec.rows} × ${rec.cols} 布局`);
       };
-      $("btnDownloadCollage").addEventListener("click", triggerExport);
-      $("btnQuickExport").addEventListener("click", triggerExport);
 
-      const openModalFromCanvas = () => {
-        const url = $("collageCanvas").toDataURL("image/png");
-        openSaveModal(url, "collage-preview.png", `${$("collageCanvas").width} × ${$("collageCanvas").height} px`, true);
+      $('#clearCollageBtn').onclick = () => {
+        state.collage.items.forEach(it => URL.revokeObjectURL(it.url));
+        state.collage.items = [];
+        renderQueue();
+        updatePreview();
       };
-      $("btnOpenPreviewModal").addEventListener("click", openModalFromCanvas);
-      $("btnMobilePreview").addEventListener("click", openModalFromCanvas);
-      $("btnCloseModal").addEventListener("click", () => {
-        $("saveModal").classList.add("hidden");
-        $("saveModal").classList.remove("flex");
+
+      // Original size toggle
+      $('#originalSizeToggle').onclick = () => {
+        const btn = $('#originalSizeToggle');
+        const next = !state.collage.originalSizeMode;
+        state.collage.originalSizeMode = next;
+        btn.setAttribute('aria-checked', String(next));
+        btn.classList.toggle('bg-[#18181B]', next);
+        btn.classList.toggle('bg-[#E5E5E3]', !next);
+        btn.firstElementChild.classList.toggle('translate-x-5', next);
+        $('#overallSizeGroup').classList.toggle('hidden', next);
+        $('#cellScaleGroup').classList.toggle('hidden', !next);
+        updatePreview();
+      };
+
+      $('#rowsInput').oninput = (e) => { state.collage.rows = Math.max(1, Math.min(20, Number(e.target.value) || 1)); updatePreview(); };
+      $('#colsInput').oninput = (e) => { state.collage.cols = Math.max(1, Math.min(20, Number(e.target.value) || 1)); updatePreview(); };
+
+      $$('.fit-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.collage.fit = btn.dataset.fit;
+          $$('.fit-btn').forEach(b => b.className = 'fit-btn py-2 rounded-xl border border-[#EAEAEA] text-[#6E6E73] text-xs font-medium');
+          btn.className = 'fit-btn py-2 rounded-xl border border-[#18181B] bg-[#18181B] text-white text-xs font-medium';
+          updatePreview();
+        };
       });
 
-      // 送入压缩工作台
-      $("btnSendToCompress").addEventListener("click", () => {
-        $("collageCanvas").toBlob((blob) => {
-          if (!blob) return;
-          if (state.compressSource?.url) URL.revokeObjectURL(state.compressSource.url);
-          const url = URL.createObjectURL(blob);
-          state.compressSource = {
-            blob,
-            url,
-            width: $("collageCanvas").width,
-            height: $("collageCanvas").height,
-            name: "collage.png"
-          };
-          $("compressBadgeDot").classList.remove("hidden");
-          switchTab("compress");
-          runCompression();
-          showToast("已将拼图送入压缩工作台");
-        }, "image/png");
-      });
+      $('#canvasWidthSlider').oninput = (e) => {
+        state.collage.canvasWidth = Number(e.target.value);
+        $('#canvasWidthVal').textContent = `${state.collage.canvasWidth} px`;
+        updatePreview();
+      };
+      $('#cellRatioSlider').oninput = (e) => {
+        state.collage.cellRatio = Number(e.target.value);
+        $('#cellRatioVal').textContent = state.collage.cellRatio.toFixed(2);
+        updatePreview();
+      };
+      $('#cellScaleSlider').oninput = (e) => {
+        state.collage.cellScale = Number(e.target.value) / 100;
+        $('#cellScaleVal').textContent = `${e.target.value}%`;
+        updatePreview();
+      };
 
-      // 压缩工作台事件
-      $("compressDropZone").addEventListener("click", () => $("compressFileInput").click());
-      $("compressFileInput").addEventListener("change", (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        if (state.compressSource?.url) URL.revokeObjectURL(state.compressSource.url);
-        state.compressSource = { blob: f, url: URL.createObjectURL(f), name: f.name };
-        runCompression();
-      });
+      // Spacing & Style
+      $('#gapSlider').oninput = (e) => { state.collage.gap = Number(e.target.value); $('#gapVal').textContent = `${e.target.value} px`; updatePreview(); };
+      $('#paddingSlider').oninput = (e) => { state.collage.padding = Number(e.target.value); $('#paddingVal').textContent = `${e.target.value} px`; updatePreview(); };
+      $('#radiusSlider').oninput = (e) => { state.collage.radius = Number(e.target.value); $('#radiusVal').textContent = `${e.target.value} px`; updatePreview(); };
+      $('#bgColorInput').oninput = (e) => { state.collage.bgColor = e.target.value; updatePreview(); };
+      $$('.bg-swatch').forEach(sw => sw.onclick = () => { state.collage.bgColor = sw.dataset.bg; $('#bgColorInput').value = sw.dataset.bg; updatePreview(); });
 
-      ["compFormat", "compTargetKB"].forEach((id) => $(id).addEventListener("change", runCompression));
-      $("compQuality").addEventListener("input", (e) => {
-        $("compQualityVal").textContent = `${Math.round(Number(e.target.value) * 100)}%`;
-        runCompression();
-      });
-      $("compMaxEdge").addEventListener("input", (e) => {
+      // Badge Toggle & Controls
+      $('#badgeToggle').onclick = () => {
+        const btn = $('#badgeToggle');
+        const next = !state.collage.badge.enabled;
+        state.collage.badge.enabled = next;
+        btn.classList.toggle('bg-[#18181B]', next);
+        btn.classList.toggle('bg-[#E5E5E3]', !next);
+        btn.firstElementChild.classList.toggle('translate-x-5', next);
+        updatePreview();
+      };
+
+      $('#badgeTargetSelect').onchange = () => renderBadgeStyleGrid();
+      $('#resetSingleBadgeBtn').onclick = () => {
+        const t = $('#badgeTargetSelect').value;
+        if (t !== 'all' && state.collage.items[Number(t)]) {
+          state.collage.items[Number(t)].badgeOverride = null;
+          renderBadgeStyleGrid();
+          updatePreview();
+          showToast('已重置该图片序号');
+        }
+      };
+
+      $('#badgeStartInput').oninput = (e) => { state.collage.badge.startNum = Number(e.target.value) || 0; renderQueue(); updatePreview(); };
+      $('#badgePosSelect').onchange = (e) => {
+        const t = $('#badgeTargetSelect').value;
+        if (t === 'all') state.collage.badge.position = e.target.value;
+        else { const i = Number(t); state.collage.items[i].badgeOverride = { ...(state.collage.items[i].badgeOverride || {}), position: e.target.value }; }
+        updatePreview();
+      };
+      $('#badgeSizeSlider').oninput = (e) => {
         const v = Number(e.target.value);
-        $("compMaxEdgeVal").textContent = v === 0 ? "原尺寸" : `${v}px`;
-        runCompression();
+        $('#badgeSizeVal').textContent = `${v} px`;
+        const t = $('#badgeTargetSelect').value;
+        if (t === 'all') state.collage.badge.size = v;
+        else { const i = Number(t); state.collage.items[i].badgeOverride = { ...(state.collage.items[i].badgeOverride || {}), size: v }; }
+        updatePreview();
+      };
+      $('#badgeOpacitySlider').oninput = (e) => {
+        const v = Number(e.target.value) / 100;
+        $('#badgeOpacityVal').textContent = `${e.target.value}%`;
+        const t = $('#badgeTargetSelect').value;
+        if (t === 'all') state.collage.badge.opacity = v;
+        else { const i = Number(t); state.collage.items[i].badgeOverride = { ...(state.collage.items[i].badgeOverride || {}), opacity: v }; }
+        updatePreview();
+      };
+      $('#badgeRadiusSlider').oninput = (e) => {
+        const v = Number(e.target.value);
+        $('#badgeRadiusVal').textContent = `${v} px`;
+        const t = $('#badgeTargetSelect').value;
+        if (t === 'all') state.collage.badge.radius = v;
+        else { const i = Number(t); state.collage.items[i].badgeOverride = { ...(state.collage.items[i].badgeOverride || {}), radius: v }; }
+        updatePreview();
+      };
+      $('#badgeColorInput').oninput = (e) => { state.collage.badge.color = e.target.value; updatePreview(); };
+      $('#badgeBgInput').oninput = (e) => { state.collage.badge.bg = e.target.value; updatePreview(); };
+      $('#badgeBorderInput').oninput = (e) => { state.collage.badge.border = e.target.value; updatePreview(); };
+
+      // Custom Font Upload via FontFace API
+      $('#customFontInput').onchange = async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const buf = await file.arrayBuffer();
+          const family = `CustomBadgeFont_${Date.now()}`;
+          const face = new FontFace(family, buf);
+          await face.load();
+          document.fonts.add(face);
+          state.collage.badge.customFontFamily = `"${family}"`;
+          $('#customFontLabel').textContent = `自定义字体：${file.name}`;
+          updatePreview();
+          showToast('自定义字体已加载');
+        } catch {
+          showToast('字体加载失败，请尝试 TTF/OTF/WOFF');
+        }
+      };
+
+      // Pan & Zoom Stage
+      const stage = $('#previewStage');
+      let pointerDown = false, lastX = 0, lastY = 0, pinchDist = 0;
+
+      stage.addEventListener('pointerdown', (e) => {
+        pointerDown = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
       });
-      $("btnRunCompress").addEventListener("click", runCompression);
-      $("btnDownloadCompressed").addEventListener("click", () => {
-        if (!state.compressResult) return showToast("请先选择或送入图片");
-        const ext = $("compFormat").value === "image/png" ? "png" : ($("compFormat").value === "image/webp" ? "webp" : "jpg");
-        const name = `compressed_${Date.now()}.${ext}`;
-        const a = document.createElement("a");
-        a.href = state.compressResult.url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        openSaveModal(state.compressResult.url, name, `${formatBytes(state.compressResult.blob.size)} · ${state.compressResult.width} × ${state.compressResult.height} px`, true);
+      window.addEventListener('pointermove', (e) => {
+        if (!pointerDown) return;
+        state.collage.view.panX += e.clientX - lastX;
+        state.collage.view.panY += e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        applyCanvasTransform();
       });
+      window.addEventListener('pointerup', () => { pointerDown = false; });
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true });
+      stage.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchDist > 0) {
+          const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          state.collage.view.scale = Math.max(0.4, Math.min(4, state.collage.view.scale * (dist / pinchDist)));
+          pinchDist = dist;
+          applyCanvasTransform();
+        }
+      }, { passive: true });
+
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.collage.view.scale = Math.max(0.4, Math.min(4, state.collage.view.scale * factor));
+        applyCanvasTransform();
+      }, { passive: false });
+
+      $('#zoomInBtn').onclick = () => { state.collage.view.scale = Math.min(4, state.collage.view.scale * 1.2); applyCanvasTransform(); };
+      $('#zoomOutBtn').onclick = () => { state.collage.view.scale = Math.max(0.4, state.collage.view.scale * 0.8); applyCanvasTransform(); };
+      $('#zoomResetBtn').onclick = () => { state.collage.view = { scale: 1, panX: 0, panY: 0 }; applyCanvasTransform(); };
+
+      // Export Modal
+      $('#openExportBtn').onclick = () => {
+        if (!state.collage.items.length) { showToast('请先添加拼图图片'); return; }
+        updateExportEstimate();
+        $('#exportModal').classList.remove('hidden');
+      };
+      $('#closeExportBtn').onclick = () => $('#exportModal').classList.add('hidden');
+
+      $$('.preset-btn').forEach(btn => {
+        btn.onclick = () => {
+          $$('.preset-btn').forEach(b => b.className = 'preset-btn py-2 rounded-xl border border-[#EAEAEA] text-[11px] font-medium');
+          btn.className = 'preset-btn py-2 rounded-xl border border-[#18181B] bg-[#18181B] text-white text-[11px] font-medium';
+          const p = btn.dataset.preset;
+          if (p === 'original') { $('#exportFormat').value = 'image/png'; $('#exportScale').value = '1'; $('#exportQuality').value = '100'; }
+          if (p === 'high')     { $('#exportFormat').value = 'image/jpeg'; $('#exportScale').value = '1'; $('#exportQuality').value = '92'; }
+          if (p === 'standard') { $('#exportFormat').value = 'image/jpeg'; $('#exportScale').value = '1'; $('#exportQuality').value = '80'; }
+          if (p === 'compact')  { $('#exportFormat').value = 'image/webp'; $('#exportScale').value = '0.5'; $('#exportQuality').value = '70'; }
+          $('#exportQualityVal').textContent = `${$('#exportQuality').value}%`;
+          syncExportFromInputs();
+        };
+      });
+
+      function syncExportFromInputs() {
+        state.collage.export.format = $('#exportFormat').value;
+        state.collage.export.scale = Number($('#exportScale').value) || 1;
+        state.collage.export.quality = (Number($('#exportQuality').value) || 92) / 100;
+        $('#exportQualityRow').classList.toggle('hidden', state.collage.export.format === 'image/png');
+        updateExportEstimate();
+      }
+      $('#exportFormat').onchange = syncExportFromInputs;
+      $('#exportScale').onchange = syncExportFromInputs;
+      $('#exportQuality').oninput = (e) => { $('#exportQualityVal').textContent = `${e.target.value}%`; syncExportFromInputs(); };
+
+      $('#downloadFileBtn').onclick = async () => {
+        showToast('正在生成图片...');
+        try {
+          const blob = await generateExportBlob();
+          const fname = `mono-grid-${Date.now()}.${extFromMime(blob.type)}`;
+          triggerBlobDownload(blob, fname);
+          showToast('导出完成');
+        } catch (err) { showToast(err.message); }
+      };
+
+      $('#sharePhotoBtn').onclick = async () => {
+        showToast('正在准备图片...');
+        try {
+          const blob = await generateExportBlob();
+          const fname = `mono-grid-${Date.now()}.${extFromMime(blob.type)}`;
+          await saveViaShareOrDownload(blob, fname);
+        } catch (err) { showToast(err.message); }
+      };
+
+      // Compression Workbench Events
+      $('#compressFileInput').onchange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        for (const f of files) {
+          try {
+            const loaded = await loadImageFromFile(f);
+            state.compress.items.push({
+              id: loaded.id,
+              name: loaded.name,
+              img: loaded.img,
+              origUrl: loaded.url,
+              width: loaded.width,
+              height: loaded.height,
+              origSize: loaded.size,
+              compBlob: null,
+              compUrl: null,
+              compSize: null
+            });
+          } catch (err) { showToast(err.message); }
+        }
+        renderCompressList();
+      };
+
+      $('#compFormat').onchange = (e) => { state.compress.format = e.target.value; };
+      $('#compQuality').oninput = (e) => { state.compress.quality = Number(e.target.value) / 100; $('#compQualityVal').textContent = `${e.target.value}%`; };
+      $('#compScale').oninput = (e) => { state.compress.scale = Number(e.target.value) / 100; $('#compScaleVal').textContent = `${e.target.value}%`; };
+      $('#compWidth').oninput = (e) => { const v = Number(e.target.value); state.compress.width = v > 0 ? v : null; };
+      $('#compAspectLock').onclick = () => {
+        state.compress.lockAspect = !state.compress.lockAspect;
+        $('#compAspectLock').classList.toggle('bg-[#18181B]', state.compress.lockAspect);
+        $('#compAspectLock').classList.toggle('text-white', state.compress.lockAspect);
+      };
+
+      $('#batchCompressBtn').onclick = async () => {
+        if (!state.compress.items.length) { showToast('请先导入图片'); return; }
+        showToast('正在批量压缩...');
+        for (const it of state.compress.items) {
+          await compressSingleItem(it);
+        }
+        renderCompressList();
+        showToast('批量压缩完成');
+      };
+
+      $('#batchZipBtn').onclick = async () => {
+        if (!state.compress.items.length) { showToast('请先导入图片'); return; }
+        showToast('正在打包 ZIP...');
+        const ext = extFromMime(state.compress.format);
+        const entries = [];
+        for (const it of state.compress.items) {
+          if (!it.compBlob) await compressSingleItem(it);
+          const buf = await it.compBlob.arrayBuffer();
+          const base = it.name.replace(/\.[^.]+$/, '');
+          entries.push({ name: `${base}_compressed.${ext}`, buffer: buf });
+        }
+        const zipBlob = buildZipBlob(entries);
+        await saveViaShareOrDownload(zipBlob, `compressed-images-${Date.now()}.zip`);
+        renderCompressList();
+      };
     }
 
-    // 启动
-    window.addEventListener("DOMContentLoaded", () => {
-      renderBadgeStyleGrid();
-      bindEvents();
-      generateDemoPhotos(4);
-    });
+    // Initialize
+    bindEvents();
+    renderBadgeStyleGrid();
+    syncExportFromInputs();
+    updatePreview();
   </script>
 </body>
 </html>
